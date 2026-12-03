@@ -1,0 +1,1477 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dc0a2d">
+<meta name="description" content="Livingdex: tu álbum de cartas Pokémon de bolsillo">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Livingdex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>Livingdex</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Rubik:wght@400;500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: un aparato Pokédex — carcasa roja arriba con lente azul y luces, pantallas LCD verdes, carpeta de fundas en el centro, botonera roja abajo */
+:root{
+  --bg:#e6e2d8; --surface:#fbf9f3; --surface-2:#efe9dc; --ink:#1d1213; --muted:#6e5f5c; --line:#cbbfae;
+  --binder:#2a1718; --binder-edge:#130909; --pocket:#3a2221; --pocket-line:#563432; --pocket-ink:#f0dccf;
+  --accent:#dc0a2d; --accent-ink:#ffffff; --gold:#ffcb05; --ok:#2e9e4f; --ok-soft:#dcefd5; --warn-soft:#fbefc4;
+  --shell:#dc0a2d; --shell-dark:#8e0618; --shell-ink:#ffffff; --lens:#2a8fe8; --lcd:#a7c43a; --lcd-dark:#8fac26; --lcd-ink:#13310f; --edge:#1d1213;
+  --display:"Press Start 2P", "Courier New", monospace;
+  --body:"Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"VT323", "Courier New", ui-monospace, monospace;
+  --nav-h:64px; --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#170e0f; --surface:#241617; --surface-2:#2e1c1d; --ink:#f5e9e4; --muted:#b69f99; --line:#4a3231;
+  --binder:#0f0809; --binder-edge:#000; --pocket:#2a1a1a; --pocket-line:#47302e; --pocket-ink:#e6d2c6;
+  --accent:#ff3049; --accent-ink:#ffffff; --gold:#ffd23a; --ok:#4cc46c; --ok-soft:#173320; --warn-soft:#3a3013;
+  --shell:#b8081f; --shell-dark:#6a0412; --shell-ink:#ffffff; --lens:#3b9cf2; --lcd:#93b12f; --lcd-dark:#7d9a22; --lcd-ink:#102a0c; --edge:#000; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#170e0f; --surface:#241617; --surface-2:#2e1c1d; --ink:#f5e9e4; --muted:#b69f99; --line:#4a3231;
+  --binder:#0f0809; --binder-edge:#000; --pocket:#2a1a1a; --pocket-line:#47302e; --pocket-ink:#e6d2c6;
+  --accent:#ff3049; --accent-ink:#ffffff; --gold:#ffd23a; --ok:#4cc46c; --ok-soft:#173320; --warn-soft:#3a3013;
+  --shell:#b8081f; --shell-dark:#6a0412; --shell-ink:#ffffff; --lens:#3b9cf2; --lcd:#93b12f; --lcd-dark:#7d9a22; --lcd-ink:#102a0c; --edge:#000; color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1180px;margin:0 auto}
+.view{padding-block:12px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+/* Cabecera */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:10px 8px}
+.top-row{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+.brand h1{font-size:21px;font-weight:800;white-space:nowrap}
+.prog{margin-left:auto;text-align:right;min-width:0;white-space:nowrap}
+.top .sync{margin-top:6px}
+.prog b{font-family:var(--mono);font-size:15px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold));border-radius:6px;transition:width .4s}
+.sync{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+.dot.ok{background:var(--ok)} .dot.busy{background:var(--gold)}
+
+/* Navegación inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav.tabs .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto;height:var(--nav-h)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:600;position:relative}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current="page"]{color:var(--ink)}
+nav.tabs a[aria-current="page"]::after{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.scan-ic{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25);border:3px solid var(--surface)}
+nav.tabs a.scan-tab[aria-current="page"]::after{display:none}
+/* Escáner */
+.scan-hero{display:grid;gap:12px}
+.scan-drop{background:var(--binder);color:#e6ebf3;border-radius:18px;padding:22px 18px;text-align:center;display:grid;gap:14px;justify-items:center}
+.scan-drop h2{font-size:22px}
+.scan-drop p{margin:0;color:#aab4c6;font-size:14px;max-width:42ch}
+.scan-frame{width:min(220px,60vw);aspect-ratio:63/88;border-radius:12px;border:2px dashed #4a5670;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#141a24;position:relative}
+.scan-frame img{width:100%;height:100%;object-fit:cover}
+.scan-frame svg{width:56px;height:56px;color:#55627c}
+.scan-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.scan-btns .btn{min-height:48px;padding:10px 18px;font-size:15px}
+.scan-status{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:600}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.verdict{border-radius:16px;padding:16px;display:grid;gap:12px;border:2px solid var(--line);background:var(--surface)}
+.verdict.have{border-color:var(--ok);background:var(--ok-soft)}
+.verdict.need{border-color:var(--gold);background:var(--warn-soft)}
+.verdict .head{display:flex;gap:12px;align-items:center}
+.verdict .spr{width:84px;height:84px;background-color:rgba(255,255,255,.5);border-radius:14px}
+.verdict .big{font-family:var(--display);font-size:22px;font-weight:800;line-height:1.1}
+.verdict .where-big{display:flex;gap:8px;flex-wrap:wrap}
+.verdict .where-big{display:grid;grid-template-columns:repeat(4,1fr)}
+.verdict .where-big div{background:var(--surface);border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
+.verdict .where-big b{display:block;font-family:var(--mono);font-size:26px;line-height:1.1}
+.verdict .where-big small{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.verdict .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cardinfo{font-size:13px;color:var(--muted)}
+.alt-list{display:flex;gap:6px;flex-wrap:wrap}
+/* Cuenta */
+.acct{display:flex;gap:12px;align-items:center}
+.acct img{width:44px;height:44px;border-radius:50%;flex:none;background:var(--surface-2)}
+.acct b{display:block}
+.signin-banner{display:flex;gap:10px;align-items:center;background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.signin-banner a{color:inherit;font-weight:700}
+.top .sync img{width:16px;height:16px;border-radius:50%}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--gold);color:#1b1400;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px;min-width:17px;text-align:center;line-height:17px}
+
+/* Controles */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;min-height:40px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12px;font-weight:600;color:var(--muted)}
+input[type=text],input[type=search],input[type=number],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 11px;min-height:42px}
+textarea{min-height:70px;resize:vertical}
+.search{position:relative}
+.search svg{position:absolute;left:11px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{padding-left:36px}
+
+/* Sprite */
+.spr{background-repeat:no-repeat;background-size:2000% 2000%;flex:none}
+.spr.missing{filter:brightness(0);opacity:.28}
+.pocket .spr.missing,.store .spr.missing{filter:brightness(0) invert(1);opacity:.16}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .spr.missing{filter:brightness(0) invert(1);opacity:.2} }
+:root[data-theme="dark"] .spr.missing{filter:brightness(0) invert(1);opacity:.2}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* Álbum */
+.album-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.album-tools .search{flex:1;min-width:0}
+.results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:15;max-height:50vh;overflow:auto}
+.results button{display:flex;width:100%;align-items:center;gap:10px;padding:6px 10px;border:0;background:none;text-align:left}
+.results button:hover,.results button:focus{background:var(--surface-2)}
+.results .spr{width:40px;height:40px}
+.binder{background:var(--binder);border-radius:18px;padding:12px 0 10px;box-shadow:inset 0 0 0 1px var(--binder-edge),0 12px 30px rgba(10,14,22,.25);position:relative}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.spread{flex:0 0 100%;scroll-snap-align:center;display:flex;justify-content:center;gap:var(--spread-gap,0px);padding:0 12px;min-width:0}
+.page{width:var(--page-w);display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:var(--gap);padding:var(--gap);background:rgba(255,255,255,.03);border-radius:10px;position:relative;align-content:start}
+.page.empty{visibility:hidden}
+.page-label{position:absolute;bottom:-1px;right:8px;transform:translateY(100%);font-family:var(--mono);font-size:10px;color:#7c879b;padding-top:3px}
+.pocket{position:relative;aspect-ratio:63/88;border-radius:calc(var(--pw) * .06);background:var(--pocket);border:1px solid var(--pocket-line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4%;overflow:hidden;color:var(--pocket-ink);min-width:0;width:100%;cursor:pointer;transition:transform .15s}
+.pocket:active{transform:scale(.97)}
+.pocket::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06) 100%);pointer-events:none}
+.pocket .spr{width:86%;aspect-ratio:1}
+.pocket .num{font-family:var(--mono);font-size:calc(var(--pw) * .1);opacity:.8;line-height:1.1}
+.pocket .nm{font-size:calc(var(--pw) * .11);font-weight:600;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pocket .fm{font-size:calc(var(--pw) * .085);opacity:.75;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+.pocket.tiny .nm,.pocket.tiny .fm{display:none}
+.pocket.owned{background:linear-gradient(160deg,#f7f3e6,#e9e2cc);border-color:#cdbf94;color:#2a2416}
+.pocket.owned .spr{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.pocket .star{position:absolute;top:4%;right:5%;width:calc(var(--pw) * .16);height:calc(var(--pw) * .16);color:var(--gold)}
+.pocket .tick{position:absolute;top:4%;left:5%;width:calc(var(--pw) * .16);height:calc(var(--pw) * .16);color:var(--ok)}
+.pocket.blank{background:transparent;border-style:dashed;cursor:default}
+.pocket.blank::after{display:none}
+.pocket.flash{animation:flash 1.4s ease 2}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(227,169,28,0)}50%{box-shadow:0 0 0 4px var(--gold)}}
+.pager{display:flex;align-items:center;gap:10px;padding:14px 12px 2px;color:#c3cad8}
+.pages{touch-action:pan-x pan-y;cursor:grab}
+.pages.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.pages.dragging .pocket{pointer-events:none}
+.spine{width:18px;flex:none;align-self:stretch;border-radius:5px;background:
+  radial-gradient(circle at 50% 50%,#8d97aa 0 3.5px,#4a5468 4px,transparent 5px) 0 18% / 100% 24px no-repeat,
+  radial-gradient(circle at 50% 50%,#8d97aa 0 3.5px,#4a5468 4px,transparent 5px) 0 50% / 100% 24px no-repeat,
+  radial-gradient(circle at 50% 50%,#8d97aa 0 3.5px,#4a5468 4px,transparent 5px) 0 82% / 100% 24px no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.07) 50%,rgba(0,0,0,.45))}
+.hint{font-size:12px;margin:8px 0 0}
+/* Móvil apaisado: la carpeta ocupa la pantalla */
+body.land .top,body.land .album-tools,body.land .legend,body.land .hint,body.land .signin-banner{display:none}
+body.land{--nav-h:46px}
+body.land .view{padding-block:6px calc(var(--nav-h) + 6px + env(safe-area-inset-bottom,0px));max-width:none}
+body.land nav.tabs a{flex-direction:row;font-size:12px;gap:6px}
+body.land nav.tabs a svg{width:20px;height:20px}
+body.land .scan-ic{width:32px;height:32px;margin-top:0;border-width:0}
+body.land .scan-ic svg{width:18px;height:18px}
+body.land .binder{padding:8px 0 4px;border-radius:14px}
+body.land .pager{padding:6px 12px 0}
+body.land .pager .icon-btn{width:34px;height:34px}
+body.land .page-label{display:none}
+.pager .icon-btn{background:#2a3242;border-color:#3a4558;color:#e6ebf3}
+.pager input[type=range]{flex:1;accent-color:var(--gold);min-width:0}
+.pager .where{font-family:var(--mono);font-size:12px;white-space:nowrap;text-align:center;min-width:92px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:16px;border-radius:3px;border:1px solid var(--line);display:inline-block}
+.quick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+
+/* Switch */
+.switch{position:relative;width:44px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:background .2s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked + span{background:var(--ok)}
+.switch input:checked + span::after{transform:translateX(18px)}
+.switch input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Lista Pokédex */
+.list-tools{display:grid;gap:10px;margin-bottom:12px}
+.list-tools .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.list-tools select{width:auto;min-width:0;flex:1}
+.dex{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dex-row{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 58px;min-width:0}
+.dex-row:last-child{border-bottom:0}
+.dex-row .spr{width:46px;height:46px}
+.dex-row .info{flex:1;min-width:0;cursor:pointer}
+.dex-row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dex-row .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;flex:none;color:transparent}
+.check svg{width:20px;height:20px}
+.check[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.gen-head{padding:8px 12px;background:var(--surface-2);font-family:var(--display);font-weight:700;font-size:14px;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.more{padding:14px;text-align:center}
+
+/* Wishlist */
+.wl-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wl-head h2{font-size:22px;margin-right:auto}
+.wish{display:grid;gap:10px}
+.wcard{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
+.wcard .spr{width:56px;height:56px}
+.wcard .body{flex:1;min-width:0}
+.wcard .t{font-weight:700;font-family:var(--display);font-size:16px;overflow-wrap:anywhere}
+.wcard .s{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.wcard .acts{display:flex;flex-direction:column;gap:6px}
+.prio{color:var(--gold);letter-spacing:1px;font-size:13px}
+.empty-state{text-align:center;padding:36px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);color:var(--muted)}
+.empty-state h3{color:var(--ink);margin-bottom:6px;font-size:18px}
+details.got{margin-top:18px}
+details.got summary{cursor:pointer;font-weight:600;color:var(--muted);padding:6px 0}
+
+/* Modo tienda */
+.store{position:fixed;inset:0;z-index:60;background:#fffdf6;color:#14110a;overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.store .wrap{max-width:720px}
+.store-top{display:flex;align-items:center;gap:10px;padding-block:16px 6px;position:sticky;top:0;background:#fffdf6}
+.store-top h2{font-size:26px;margin-right:auto}
+.store .btn{background:#fff;border-color:#d8d0b8;color:#14110a}
+.store .chip{background:#fff;border-color:#d8d0b8;color:#14110a}
+.store .chip[aria-pressed="true"]{background:#14110a;color:#fffdf6}
+.store-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:2px solid #eee5cc}
+.store-item .spr{width:76px;height:76px}
+.store-item .t{font-family:var(--display);font-size:24px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.store-item .s{font-size:18px;color:#5b5240;overflow-wrap:anywhere}
+.store-item .s b{font-family:var(--mono);color:#14110a}
+.store-item .btn{flex:none}
+.store-list-compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.store-list-compact div{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;border:1px solid #eee5cc;border-radius:10px;padding:4px 8px 4px 4px;min-width:0}
+.store-list-compact .spr{width:36px;height:36px}
+.store-list-compact span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Ajustes */
+.set{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card h3{font-size:17px;margin-bottom:4px}
+.card > p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt .txt{flex:1;min-width:0}
+.opt .txt b{display:block;font-weight:600}
+.opt .txt small{color:var(--muted);font-size:12.5px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.size{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-family:var(--mono);font-size:13px}
+.size[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface)}
+.size .mini{display:grid;gap:2px;width:38px}
+.size .mini i{aspect-ratio:63/88;background:var(--line);border-radius:1.5px}
+.size[aria-pressed="true"] .mini i{background:var(--accent)}
+.size small{font-family:var(--body);font-weight:500;color:var(--muted);font-size:11px}
+.custom{display:flex;gap:10px;align-items:end;margin-top:12px;flex-wrap:wrap}
+.custom .field{width:90px}
+.gens{display:grid;gap:8px}
+.gen{display:grid;grid-template-columns:70px 1fr 74px;gap:10px;align-items:center;font-size:13px}
+.gen .bar{margin:0;height:8px}
+.gen .mono{text-align:right}
+.danger{color:var(--accent)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:10px;border-radius:10px;background:var(--warn-soft)}
+
+/* Hoja inferior */
+.scrim{position:fixed;inset:0;background:rgba(8,10,16,.5);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  transform:translateY(100%);transition:transform .25s ease;max-width:640px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sheet.on{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+.sh-head{display:flex;gap:14px;align-items:center}
+.sh-head .spr{width:96px;height:96px;background-color:var(--surface-2);border-radius:14px}
+.sh-head h2{font-size:24px;line-height:1.1}
+.types{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.type{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.loc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.loc div{background:var(--surface-2);border-radius:10px;padding:8px 12px;min-width:0}
+.loc b{display:block;font-family:var(--mono);font-size:16px}
+.loc small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.own-toggle{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--line);margin-bottom:12px}
+.own-toggle.on{background:var(--ok-soft);border-color:var(--ok)}
+.own-toggle .txt{flex:1}
+.own-toggle b{display:block}
+.own-toggle small{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;padding:4px;color:var(--line)}
+.stars button svg{width:26px;height:26px}
+.stars button[aria-pressed="true"]{color:var(--gold)}
+.sh-sec{margin-top:16px}
+.sh-sec h3{font-size:15px;margin-bottom:8px}
+.mini-wish{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-2);margin-bottom:6px;font-size:13px}
+.mini-wish span{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:70;opacity:0;transition:all .25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+@media (min-width:820px){ .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+.lang-sw{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.lang-sw button{border:0;background:var(--surface);padding:5px 8px;font-size:12px;font-weight:700;color:var(--muted);min-height:30px}
+.lang-sw button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* ======== Estilo retro Pokédex ======== */
+h1,h2,h3{letter-spacing:0;line-height:1.35;font-weight:400}
+.mono{font-size:1.15em}
+/* Carcasa roja superior */
+body::before{background:var(--shell)}
+.top{background:linear-gradient(180deg,var(--shell) 0 82%,var(--shell-dark));color:var(--shell-ink);padding-block:10px 10px;border-bottom:3px solid var(--edge);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.top-row{gap:10px}
+.lens{width:40px;height:40px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 32%,#ffffff 0 11%,#9fd3ff 13%,var(--lens) 45%,#0c4f9a 100%);border:4px solid #fff;box-shadow:0 0 0 2px var(--edge),inset 0 -3px 6px rgba(0,0,0,.35)}
+.leds{display:flex;gap:5px;align-self:flex-start;margin-top:2px}
+.leds i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--edge);display:block}
+.leds i:nth-child(1){background:#ff4a4a}.leds i:nth-child(2){background:var(--gold)}.leds i:nth-child(3){background:#3fd15e}
+.brand h1{font-size:13px;font-weight:400;color:var(--shell-ink);text-shadow:2px 2px 0 var(--shell-dark)}
+.prog b{font-size:22px;color:var(--shell-ink)}
+.top .muted,#progPct{color:#ffd7dc}
+.top .sync{color:#ffe1e4}
+.top .bar{height:10px;border-radius:2px;background:var(--lcd-ink);border:2px solid var(--edge)}
+.top .bar i{background:repeating-linear-gradient(90deg,var(--lcd) 0 6px,var(--lcd-dark) 6px 8px);border-radius:0}
+.top .dot{border:1px solid var(--edge)}
+.lang-sw{border:2px solid var(--edge);border-radius:4px}
+.lang-sw button{background:var(--shell-dark);color:#ffc9cf;font-family:var(--display);font-size:9px;padding:6px 7px}
+.lang-sw button[aria-pressed="true"]{background:var(--lcd);color:var(--lcd-ink)}
+/* Botonera roja inferior */
+nav.tabs{background:var(--shell);border-top:3px solid var(--edge)}
+nav.tabs a{color:#ffd0d6;font-size:11px}
+nav.tabs a[aria-current="page"]{color:#fff}
+nav.tabs a[aria-current="page"]::after{background:var(--gold);height:4px;border-radius:0;width:34px}
+.scan-ic{background:radial-gradient(circle at 35% 30%,#bfe2ff 0 10%,var(--lens) 45%,#0c4f9a);color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px var(--edge),0 4px 10px rgba(0,0,0,.3)}
+.badge{background:var(--gold);color:var(--edge);border:1.5px solid var(--edge)}
+/* Controles con borde marcado */
+.btn{border:2px solid var(--edge);border-radius:6px;box-shadow:0 3px 0 var(--edge);background:var(--surface);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.btn.primary{background:var(--accent);border-color:var(--edge);color:#fff}
+.btn.ghost{box-shadow:none;border-color:transparent}
+.icon-btn{border:2px solid var(--edge);border-radius:6px}
+.chip{border:2px solid var(--edge);border-radius:4px}
+.chip[aria-pressed="true"]{background:var(--lcd);color:var(--lcd-ink);border-color:var(--edge)}
+input[type=text],input[type=search],input[type=number],select,textarea{border:2px solid var(--edge);border-radius:6px}
+.card,.dex,.wcard,.empty-state{border:2px solid var(--edge);border-radius:var(--r);box-shadow:4px 4px 0 rgba(0,0,0,.18)}
+.card h3{font-size:12px;margin-bottom:8px}
+.wl-head h2{font-size:15px}
+.empty-state h3{font-size:13px}
+.gen-head{font-family:var(--display);font-size:10px;font-weight:400;background:var(--lcd);color:var(--lcd-ink);border-bottom:2px solid var(--edge);align-items:center}
+.gen-head .muted{color:var(--lcd-ink)}
+.dex-row{border-bottom:1px dashed var(--line)}
+.check{border:2px solid var(--edge)}
+.check[aria-pressed="true"]{background:var(--ok);border-color:var(--edge)}
+.switch span{border:2px solid var(--edge)}
+.switch span::after{top:1px;left:1px;border:1.5px solid var(--edge);box-shadow:none}
+.switch input:checked + span{background:var(--lcd)}
+.size{border:2px solid var(--edge);border-radius:6px;font-family:var(--mono);font-size:20px;font-weight:400}
+.size[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent),3px 3px 0 var(--edge)}
+.gen .bar{border:2px solid var(--edge);border-radius:2px;background:var(--lcd-ink);height:10px}
+.gen .bar i{background:var(--lcd);border-radius:0}
+.gen .mono{font-size:18px}
+/* Carpeta: marco oscuro con remaches */
+.binder{border:3px solid var(--edge);border-radius:12px;background:var(--binder);box-shadow:inset 0 0 0 2px var(--pocket-line),5px 5px 0 rgba(0,0,0,.25)}
+.pocket{border-radius:4px;border:2px solid var(--pocket-line)}
+.pocket .num{font-size:calc(var(--pw) * .15)}
+.pocket .nm{font-weight:600}
+.pocket.owned{background:linear-gradient(160deg,#fffbe9,#efe3bf);border-color:var(--gold);color:#2a1d0c}
+.pocket .tick{color:var(--ok)}
+.pager{color:#f3d9d2}
+.pager .where{font-size:20px;min-width:110px}
+.pager .icon-btn{background:var(--accent);border-color:var(--edge);color:#fff;box-shadow:0 3px 0 #000}
+.pager input[type=range]{accent-color:var(--lcd)}
+.page-label{font-size:15px;color:#b18d86}
+.hint{font-family:var(--body)}
+/* Pantallas LCD */
+.scan-drop{background:var(--lcd);color:var(--lcd-ink);border:3px solid var(--edge);border-radius:10px;box-shadow:inset 0 0 0 6px var(--lcd-dark),5px 5px 0 rgba(0,0,0,.2);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 1px,transparent 1px 3px)}
+.scan-drop h2{font-size:14px}
+.scan-drop p{color:#28501d}
+.scan-drop p[style]{color:#7a1010!important;font-weight:600}
+.scan-frame{border:3px dashed var(--lcd-ink);background:var(--lcd-dark)}
+.scan-frame svg{color:var(--lcd-ink)}
+.spin{border-color:rgba(19,49,15,.25);border-top-color:var(--lcd-ink)}
+.verdict{border:3px solid var(--edge);border-radius:10px;box-shadow:4px 4px 0 rgba(0,0,0,.18)}
+.verdict.have{background:var(--ok-soft);border-color:var(--edge)}
+.verdict.need{background:var(--warn-soft);border-color:var(--edge)}
+.verdict .big{font-family:var(--display);font-size:15px;font-weight:400}
+.verdict .where-big div{background:var(--lcd);color:var(--lcd-ink);border:2px solid var(--edge);border-radius:4px}
+.verdict .where-big b{font-size:34px}
+.verdict .where-big small{color:var(--lcd-ink)}
+.loc div{background:var(--lcd);color:var(--lcd-ink);border:2px solid var(--edge);border-radius:4px}
+.loc small{color:var(--lcd-ink)}
+.loc b{font-size:22px}
+/* Ficha */
+.sheet{border:3px solid var(--edge);border-bottom:0;border-radius:14px 14px 0 0;border-top:10px solid var(--shell)}
+.sh-head .spr{background-color:var(--lcd);border:3px solid var(--edge);border-radius:6px}
+.sh-head h2{font-size:17px}
+.type{border:1.5px solid var(--edge);border-radius:3px;font-family:var(--display);font-size:8px;font-weight:400;padding:4px 6px;letter-spacing:0}
+.own-toggle{border:2px solid var(--edge);border-radius:6px}
+.own-toggle.on{border-color:var(--edge)}
+.mini-wish{border:1.5px solid var(--line);border-radius:4px}
+.eyebrow{font-family:var(--mono);font-size:15px;letter-spacing:.04em;font-weight:400}
+.wcard .t{font-family:var(--body);font-weight:700}
+.prio{color:var(--gold);text-shadow:1px 1px 0 var(--edge)}
+.toast{background:var(--lcd);color:var(--lcd-ink);border:3px solid var(--edge);border-radius:6px;font-family:var(--body)}
+.signin-banner{border:2px solid var(--edge);border-radius:6px}
+.acct img{border:2px solid var(--edge)}
+.results{border:2px solid var(--edge);border-radius:6px}
+/* Modo tienda: pantalla LCD grande */
+.store{background:#eef3d6;color:var(--lcd-ink)}
+.store-top{background:#eef3d6;border-bottom:3px solid var(--lcd-ink)}
+.store-top h2{font-size:15px}
+.store-item{border-bottom:2px dashed #b9c98a}
+.store-item .s{color:#3d5a2a}
+.store-item .s b{font-size:1.4em;color:var(--lcd-ink)}
+.store .btn,.store .chip{background:#fff;border-color:var(--lcd-ink);color:var(--lcd-ink)}
+.store .chip[aria-pressed="true"]{background:var(--lcd-ink);color:#eef3d6}
+.store-list-compact div{border:2px solid #b9c98a}
+@media (max-width:380px){ .leds{display:none} .brand h1{font-size:11px} .lens{width:34px;height:34px} }
+</style>
+
+<div class="top"><div class="wrap">
+  <div class="top-row">
+    <span class="lens" aria-hidden="true"></span><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="brand"><h1>Livingdex</h1></div>
+    <div class="prog"><b id="progNum">0 / 0</b> <span class="muted" id="progPct"></span></div>
+    <div class="lang-sw" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="false">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+  <div class="bar"><i id="progBar" style="width:0"></i></div>
+  <div class="sync" id="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">…</span></div>
+</div></div>
+
+<main id="main" class="wrap view"><div class="loading">…</div></main>
+
+<nav class="tabs" id="tabs"><div class="in" id="tabsIn"></div></nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div class="store" id="store" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="camFile" accept="image/*" capture="environment" hidden>
+<input type="file" id="galFile" accept="image/*" hidden>
+
+<script>
+(() => {
+'use strict';
+/* ---------- Textos (ES / EN) ---------- */
+const L = {
+es: {
+  loading:'Cargando la Pokédex…', loadFail:'No se pudo cargar la Pokédex', loadFailSub:'Comprueba la conexión y recarga la página.',
+  localSub:'Tus datos se guardan en este móvil, sin cuenta y sin conexión. Si borras los datos del navegador o desinstalas la app se pierden, así que descarga una copia de vez en cuando.',
+  tabAlbum:'Álbum', tabDex:'Pokédex', tabScan:'Buscar', tabWish:'Wishlist', tabSet:'Ajustes', tabsAria:'Secciones',
+  catBase:'Especies', catBaseD:'Las 1025 especies de la Pokédex Nacional',
+  catMega:'Megaevoluciones', catMegaD:'Incluye las de Leyendas Z-A y las formas Primigenias',
+  catReg:'Variantes regionales', catRegD:'Formas de Alola, Galar, Hisui y Paldea',
+  catGmax:'Gigamax', catGmaxD:'Las formas Gigamax de Espada y Escudo',
+  catOther:'Otras formas', catOtherD:'Rotom, Deoxys, formas Origen, Tótem, Ogerpon…',
+  syncLocal:'Guardado en este dispositivo', syncNoSession:'Sin sesión · guardado en este dispositivo', syncSaving:'Guardando…', syncOk:'Guardado en tu cuenta',
+  syncErr:'No se pudo guardar en la cuenta; queda en este dispositivo', syncOffline:'Sin conexión con tu cuenta; guardando en el dispositivo',
+  signinBanner:'No has iniciado sesión: tu progreso solo se guarda en este dispositivo.', signinLink:'Inicia sesión con tu cuenta de Claude', signinAfter:'y vuelve a abrir Livingdex para guardarlo en tu cuenta.',
+  hidden:'Oculto por tus ajustes', locShort:'Pág. {p} · F{r} C{c}', front:'anverso', back:'reverso',
+  locLong:'Página {p} (hoja {s}, {side}) · fila {r}, columna {c}',
+  search:'Buscar nombre o nº', quick:'Rápido', quickTitle:'Con el modo rápido, tocar una funda marca o desmarca la carta',
+  pagesAria:'Páginas del álbum', prev:'Página anterior', next:'Página siguiente', goto:'Ir a página',
+  have:'La tengo', missing:'Me falta', inWish:'En la wishlist',
+  albumInfo:'Álbum {r}×{c} · {n} fundas por página · {p} páginas ({h} hojas)',
+  hintSwipe:'Desliza las páginas a los lados para pasarlas', hintRotate:'. Gira el móvil para ver la carpeta abierta a doble página',
+  noAlbumHits:'Sin resultados en el álbum con tus ajustes actuales.', noHits:'Sin resultados',
+  pg:'Pág. {a}', pgs:'Págs. {a}–{b}',
+  quickOn:'Modo rápido: toca una funda para marcarla', quickOff:'Modo rápido desactivado', unmarked:'{n} desmarcado',
+  hiddenToast:'Ese Pokémon está oculto por tus ajustes', ownedA:', la tengo', missingA:', me falta',
+  fAll:'Todos', fMiss:'Me faltan', fOwn:'Tengo', fWish:'Wishlist', filter:'Filtrar', gen:'Generación', allGens:'Todas las generaciones',
+  dexSearch:'Buscar por nombre o número', nothing:'Nada por aquí', nothingMiss:'¡No te falta ninguno con este filtro!', nothingSub:'Prueba con otro nombre o quita algún filtro.',
+  more:'Mostrar más ({n} restantes)', results:'{n} resultados', mark:'Marcar', unmark:'Desmarcar',
+  legendary:'Legendario/singular', page:'Página', sheetW:'Hoja', rowCol:'Fila · Col', album:'Álbum', seeInAlbum:'Ver en el álbum',
+  haveIt:'La tengo en el álbum', haveItSub:'Desmárcala si la sacas del álbum', missIt:'Me falta', missItSub:'Márcala cuando la metas en su funda',
+  cardHave:'Carta que tienes en esta funda (opcional)', cardHavePh:'Ej.: Charizard ex · Obsidian Flames 125/197',
+  wish:'Wishlist', anyCard:'Cualquier carta', removeWish:'Quitar de la wishlist', wantCard:'Carta que buscas', wantCardPh:'Ej.: {n} ex, ilustración especial…',
+  set:'Expansión', setPh:'Ej.: 151', num:'Número', numPh:'Ej.: 199/165', notes:'Notas (idioma, estado, precio máximo…)', notesPh:'Ej.: en español, hasta 20 €',
+  prio:'Cuánta ilusión te hace', prioN:'Prioridad {n}', addWish:'Añadir a la wishlist', added:'Añadida a la wishlist', close:'Cerrar',
+  wishTitle:'Cartas que busco', copyList:'Copiar lista', storeMode:'Modo tienda', addSearch:'Añadir: busca un Pokémon…', alreadyHave:'ya la tienes',
+  anyOf:'Cualquier carta de {n}', got:'¡Conseguida!', see:'Ver',
+  wishEmpty:'Tu wishlist está vacía', wishEmptySub:'Busca un Pokémon arriba o abre cualquier funda del álbum y pulsa «Añadir a la wishlist». En la tienda, abre el Modo tienda y enséñaselo al vendedor.',
+  gotList:'Conseguidas ({n})', giveBack:'Devolver', copyHead:'Cartas que busco:', copied:'Lista copiada', copyFail:'No se pudo copiar; usa el Modo tienda',
+  anyCardOf:'{n} (cualquier carta)', markedAlbum:'{n} marcado en el álbum',
+  storeWish:'Busco estas cartas', storeMiss:'Me falta cualquier carta de…', storeTabWish:'Cartas concretas ({n})', storeTabMiss:'Me faltan ({n})',
+  storeEmpty:'No hay cartas en la wishlist.', anyCardShort:'cualquier carta', iHaveIt:'La tengo',
+  scanTitle:'Escanear una carta', scanSub:'Haz una foto a la carta y te digo si ya la tienes y, si no, en qué página y casilla del álbum va.',
+  photoAlt:'Foto de la carta', reading:'Leyendo la carta…', cancel:'Cancelar', takePhoto:'Hacer foto', gallery:'Elegir de la galería',
+  manualTitle:'¿Dónde va esta carta?', manualSub:'Escribe el Pokémon de la carta y te digo si ya lo tienes y en qué página y casilla del álbum va.', manualPh:'Nombre o número',
+  noPoke:'No he encontrado ningún Pokémon', noPokeSub:'Puede ser una carta de Entrenador o Energía, o la foto no se lee bien. Prueba con más luz y la carta recta.',
+  manual:'búsqueda manual', detected:'detectado', youHave:'¡Ya la tienes!', youMiss:'Te falta', scanned:'Carta escaneada: {c}', inYourAlbum:'En tu álbum: {c}',
+  isIn:'Está en', goesIn:'Va en', row:'Fila', col:'Columna', slot:'Casilla',
+  hiddenForm:'Esta forma está oculta en tus ajustes del álbum.', baseSlot:' La funda de {n} es la página {p}, fila {r}, columna {c}.',
+  putIn:'Meterla en el álbum', toWish:'A la wishlist',
+  scanOff:'El reconocimiento de cartas solo funciona dentro de Claude (claude.ai o la app) con la sesión iniciada. Mientras tanto, búscala a mano abajo.',
+  scanPerm:'Livingdex necesita tu permiso para usar Claude y leer la foto. Puedes buscar la carta a mano abajo.',
+  scanRate:'Has escaneado muchas cartas seguidas. Espera un momento y vuelve a intentarlo.', scanBadImg:'No se pudo usar esa imagen. Prueba con otra foto (JPG o PNG).',
+  scanFail:'No he podido leer la carta. Prueba otra foto con más luz y la carta recta.', scanNotesLang:'español',
+  sizeTitle:'Tamaño del álbum', sizeSub:'Fundas por página de tu carpeta (filas × columnas). Las posiciones se recalculan al cambiarlo.', pockets:'{n} fundas',
+  rows:'Filas', cols:'Columnas', applyCustom:'Aplicar a medida', sizeToast:'Álbum {r}×{c}: {p} páginas',
+  whatTitle:'Qué entra en el álbum', whatSub:'Activa o desactiva grupos. Lo que ya tengas marcado se conserva aunque lo ocultes.',
+  orderTitle:'Orden y páginas', oNat:'Formas junto a su especie', oNatD:'Activado: Charizard, Mega Charizard X, Mega Charizard Y… Desactivado: primero las 1025 especies y luego cada grupo de formas en su propio bloque.',
+  oGen:'Cada generación empieza en página nueva', oGenD:'Deja huecos al final de cada generación para que encaje con separadores.',
+  oSpread:'Ver doble página en pantallas anchas', oSpreadD:'Como una carpeta abierta: en tablet, ordenador o con el móvil apaisado.',
+  langTitle:'Idioma', langSub:'Idioma de la aplicación y de los nombres de las formas.',
+  progTitle:'Progreso por generación', progSub:'{o} de {t} con tus ajustes actuales · {p} páginas.',
+  acctTitle:'Tus datos', acctSigned:'Sesión iniciada', acctSignedSub:'Sesión iniciada con tu cuenta de Claude. Tu progreso se guarda en tu cuenta y aparece en cualquier móvil u ordenador donde abras Livingdex.',
+  acctLocal:'No has iniciado sesión, así que el progreso solo se guarda en este navegador.', signin:'Iniciar sesión',
+  acctLocal2:'Después vuelve a abrir el enlace de Livingdex. Si ya tenías progreso en este dispositivo, se sube a tu cuenta automáticamente.', acctChecking:'Comprobando la sesión…',
+  xferTitle:'Cambiar de dispositivo', xferSub:'Exporta tus datos en un archivo o un código y impórtalos en el otro dispositivo. Incluye cartas marcadas, notas, wishlist y ajustes.',
+  exportFile:'Exportar archivo', importFile:'Importar archivo', copyCode:'Copiar código', pasteLabel:'O pega aquí un código exportado', importCode:'Importar código',
+  importAsk:'Copia con {o} cartas y {w} deseos. ¿Cómo la importo?', merge:'Combinar con lo que tengo', replace:'Reemplazar todo',
+  codeCopied:'Código copiado: pégalo en el otro dispositivo', codeSelect:'Selecciona y copia el código del cuadro',
+  badImport:'Eso no es un código o archivo de Livingdex válido', merged:'Datos combinados', imported:'Datos importados',
+  dlDone:'Copia descargada', dlCancel:'Descarga cancelada', dlClip:'No se pudo descargar: copia copiada al portapapeles', dlFail:'No se pudo descargar la copia',
+  resetTitle:'Empezar de cero', resetSub:'Borra las cartas marcadas, la wishlist y las notas. Los ajustes del álbum se mantienen.',
+  resetAsk:'¿Seguro? Se borrarán {o} cartas marcadas y {w} deseos. No se puede deshacer.', resetYes:'Borrar todo', resetBtn:'Borrar mi progreso…', resetDone:'Progreso borrado',
+  credits:'Datos de especies y sprites: PokeAPI. Pokémon es una marca de Nintendo, Creatures y Game Freak; esta es una herramienta personal sin relación oficial.',
+  genN:'Gen {g} · {n}', gens:['','Kanto','Johto','Hoenn','Sinnoh','Teselia','Kalos','Alola','Galar','Paldea'],
+  types:{normal:'Normal',fire:'Fuego',water:'Agua',grass:'Planta',electric:'Eléctrico',ice:'Hielo',fighting:'Lucha',poison:'Veneno',ground:'Tierra',flying:'Volador',psychic:'Psíquico',bug:'Bicho',rock:'Roca',ghost:'Fantasma',dragon:'Dragón',dark:'Siniestro',steel:'Acero',fairy:'Hada'},
+  dateLoc:'es-ES',
+},
+en: {
+  loading:'Loading the Pokédex…', loadFail:'Couldn’t load the Pokédex', loadFailSub:'Check your connection and reload the page.',
+  localSub:'Your data is saved on this phone, with no account and no connection needed. Clearing browser data or uninstalling the app deletes it, so download a backup now and then.',
+  tabAlbum:'Binder', tabDex:'Pokédex', tabScan:'Find', tabWish:'Wishlist', tabSet:'Settings', tabsAria:'Sections',
+  catBase:'Species', catBaseD:'All 1025 species in the National Pokédex',
+  catMega:'Mega Evolutions', catMegaD:'Includes the Legends Z-A Megas and Primal forms',
+  catReg:'Regional variants', catRegD:'Alolan, Galarian, Hisuian and Paldean forms',
+  catGmax:'Gigantamax', catGmaxD:'The Gigantamax forms from Sword and Shield',
+  catOther:'Other forms', catOtherD:'Rotom, Deoxys, Origin and Therian forms, Ogerpon…',
+  syncLocal:'Saved on this device', syncNoSession:'Not signed in · saved on this device', syncSaving:'Saving…', syncOk:'Saved to your account',
+  syncErr:'Couldn’t save to your account; kept on this device', syncOffline:'Can’t reach your account; saving on this device',
+  signinBanner:'You’re not signed in: your progress is only saved on this device.', signinLink:'Sign in with your Claude account', signinAfter:'and reopen Livingdex to save it to your account.',
+  hidden:'Hidden by your settings', locShort:'P. {p} · R{r} C{c}', front:'front', back:'back',
+  locLong:'Page {p} (sheet {s}, {side}) · row {r}, column {c}',
+  search:'Search name or no.', quick:'Quick', quickTitle:'In quick mode, tapping a pocket marks or unmarks the card',
+  pagesAria:'Binder pages', prev:'Previous page', next:'Next page', goto:'Go to page',
+  have:'I have it', missing:'Missing', inWish:'On wishlist',
+  albumInfo:'{r}×{c} binder · {n} pockets per page · {p} pages ({h} sheets)',
+  hintSwipe:'Swipe the pages sideways to turn them', hintRotate:'. Turn your phone sideways to see the binder open on two pages',
+  noAlbumHits:'No results in the binder with your current settings.', noHits:'No results',
+  pg:'P. {a}', pgs:'P. {a}–{b}',
+  quickOn:'Quick mode: tap a pocket to mark it', quickOff:'Quick mode off', unmarked:'{n} unmarked',
+  hiddenToast:'That Pokémon is hidden by your settings', ownedA:', owned', missingA:', missing',
+  fAll:'All', fMiss:'Missing', fOwn:'Owned', fWish:'Wishlist', filter:'Filter', gen:'Generation', allGens:'All generations',
+  dexSearch:'Search by name or number', nothing:'Nothing here', nothingMiss:'You’re not missing any with this filter!', nothingSub:'Try another name or remove a filter.',
+  more:'Show more ({n} left)', results:'{n} results', mark:'Mark', unmark:'Unmark',
+  legendary:'Legendary/mythical', page:'Page', sheetW:'Sheet', rowCol:'Row · Col', album:'Binder', seeInAlbum:'Show in binder',
+  haveIt:'It’s in my binder', haveItSub:'Unmark it if you take it out of the binder', missIt:'Missing', missItSub:'Mark it when you put it in its pocket',
+  cardHave:'Card you have in this pocket (optional)', cardHavePh:'E.g. Charizard ex · Obsidian Flames 125/197',
+  wish:'Wishlist', anyCard:'Any card', removeWish:'Remove from wishlist', wantCard:'Card you’re looking for', wantCardPh:'E.g. {n} ex, special illustration…',
+  set:'Set', setPh:'E.g. 151', num:'Number', numPh:'E.g. 199/165', notes:'Notes (language, condition, max price…)', notesPh:'E.g. English, up to £20',
+  prio:'How much you want it', prioN:'Priority {n}', addWish:'Add to wishlist', added:'Added to wishlist', close:'Close',
+  wishTitle:'Cards I’m looking for', copyList:'Copy list', storeMode:'Shop mode', addSearch:'Add: search for a Pokémon…', alreadyHave:'you already have it',
+  anyOf:'Any {n} card', got:'Got it!', see:'View',
+  wishEmpty:'Your wishlist is empty', wishEmptySub:'Search for a Pokémon above or open any pocket in the binder and tap “Add to wishlist”. At the shop, open Shop mode and show it to the seller.',
+  gotList:'Got ({n})', giveBack:'Undo', copyHead:'Cards I’m looking for:', copied:'List copied', copyFail:'Couldn’t copy; use Shop mode',
+  anyCardOf:'{n} (any card)', markedAlbum:'{n} marked in the binder',
+  storeWish:'I’m looking for these cards', storeMiss:'I need any card of…', storeTabWish:'Specific cards ({n})', storeTabMiss:'Missing ({n})',
+  storeEmpty:'No cards on the wishlist.', anyCardShort:'any card', iHaveIt:'Got it',
+  scanTitle:'Scan a card', scanSub:'Take a photo of the card and I’ll tell you if you already have it and, if not, which page and pocket it goes in.',
+  photoAlt:'Photo of the card', reading:'Reading the card…', cancel:'Cancel', takePhoto:'Take photo', gallery:'Choose from gallery',
+  manualTitle:'Where does this card go?', manualSub:'Type the Pokémon on the card and I’ll tell you if you have it and which page and pocket it goes in.', manualPh:'Name or number',
+  noPoke:'I couldn’t find a Pokémon', noPokeSub:'It may be a Trainer or Energy card, or the photo is hard to read. Try more light and hold the card straight.',
+  manual:'manual search', detected:'detected', youHave:'You already have it!', youMiss:'You’re missing it', scanned:'Scanned card: {c}', inYourAlbum:'In your binder: {c}',
+  isIn:'It’s in', goesIn:'It goes in', row:'Row', col:'Column', slot:'Pocket',
+  hiddenForm:'This form is hidden in your binder settings.', baseSlot:' The {n} pocket is page {p}, row {r}, column {c}.',
+  putIn:'Put it in the binder', toWish:'To wishlist',
+  scanOff:'Card recognition only works inside Claude (claude.ai or the app) while signed in. Meanwhile, search for it below.',
+  scanPerm:'Livingdex needs your permission to use Claude to read the photo. You can search for the card below.',
+  scanRate:'You’ve scanned a lot of cards in a row. Wait a moment and try again.', scanBadImg:'That image couldn’t be used. Try another photo (JPG or PNG).',
+  scanFail:'I couldn’t read the card. Try another photo with more light and the card straight.', scanNotesLang:'English',
+  sizeTitle:'Binder size', sizeSub:'Pockets per page in your binder (rows × columns). Positions are recalculated when you change it.', pockets:'{n} pockets',
+  rows:'Rows', cols:'Columns', applyCustom:'Apply custom', sizeToast:'{r}×{c} binder: {p} pages',
+  whatTitle:'What goes in the binder', whatSub:'Turn groups on or off. Cards you’ve marked are kept even if you hide them.',
+  orderTitle:'Order and pages', oNat:'Forms next to their species', oNatD:'On: Charizard, Mega Charizard X, Mega Charizard Y… Off: all 1025 species first, then each group of forms in its own block.',
+  oGen:'Each generation starts on a new page', oGenD:'Leaves gaps at the end of each generation so it lines up with dividers.',
+  oSpread:'Show two pages on wide screens', oSpreadD:'Like an open binder: on tablets, computers or a phone held sideways.',
+  langTitle:'Language', langSub:'Language for the app and the form names.',
+  progTitle:'Progress by generation', progSub:'{o} of {t} with your current settings · {p} pages.',
+  acctTitle:'Your data', acctSigned:'Signed in', acctSignedSub:'Signed in with your Claude account. Your progress is saved to your account and shows up on any phone or computer where you open Livingdex.',
+  acctLocal:'You’re not signed in, so progress is only saved in this browser.', signin:'Sign in',
+  acctLocal2:'Then reopen the Livingdex link. Any progress already on this device is uploaded to your account automatically.', acctChecking:'Checking your session…',
+  xferTitle:'Switch device', xferSub:'Export your data as a file or a code and import it on the other device. Includes marked cards, notes, wishlist and settings.',
+  exportFile:'Export file', importFile:'Import file', copyCode:'Copy code', pasteLabel:'Or paste an exported code here', importCode:'Import code',
+  importAsk:'Backup with {o} cards and {w} wishes. How should I import it?', merge:'Merge with mine', replace:'Replace everything',
+  codeCopied:'Code copied: paste it on the other device', codeSelect:'Select and copy the code in the box',
+  badImport:'That isn’t a valid Livingdex code or file', merged:'Data merged', imported:'Data imported',
+  dlDone:'Backup downloaded', dlCancel:'Download cancelled', dlClip:'Couldn’t download: backup copied to clipboard', dlFail:'Couldn’t download the backup',
+  resetTitle:'Start over', resetSub:'Deletes marked cards, the wishlist and notes. Binder settings are kept.',
+  resetAsk:'Are you sure? {o} marked cards and {w} wishes will be deleted. This can’t be undone.', resetYes:'Delete everything', resetBtn:'Delete my progress…', resetDone:'Progress deleted',
+  credits:'Species data and sprites: PokeAPI. Pokémon is a trademark of Nintendo, Creatures and Game Freak; this is a personal tool with no official affiliation.',
+  genN:'Gen {g} · {n}', gens:['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'],
+  types:{normal:'Normal',fire:'Fire',water:'Water',grass:'Grass',electric:'Electric',ice:'Ice',fighting:'Fighting',poison:'Poison',ground:'Ground',flying:'Flying',psychic:'Psychic',bug:'Bug',rock:'Rock',ghost:'Ghost',dragon:'Dragon',dark:'Dark',steel:'Steel',fairy:'Fairy'},
+  dateLoc:'en-GB',
+}};
+let LANG = 'es';
+function t(k, v){ let s = (L[LANG][k] ?? L.es[k] ?? k); if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); return s; }
+
+/* ---------- Constantes ---------- */
+const CATS = [['base','catBase','catBaseD'],['mega','catMega','catMegaD'],['regional','catReg','catRegD'],['gmax','catGmax','catGmaxD'],['otra','catOther','catOtherD']];
+const TYPE_COLORS = {normal:'#9a9a7c',fire:'#e8692c',water:'#4a83e0',grass:'#5aa83c',electric:'#d9b112',ice:'#4bb3c4',fighting:'#b8372c',poison:'#9443a0',ground:'#c89a46',flying:'#8a8fe0',psychic:'#e2477b',bug:'#8aa21c',rock:'#ad973b',ghost:'#6a5394',dragon:'#5a3ee0',dark:'#5a4a40',steel:'#8a92a8',fairy:'#d47fbb'};
+const SIZES = [[2,2],[3,3],[3,4],[4,4],[4,5],[6,6]];
+const DEFAULTS = {rows:3, cols:3, cats:{base:true, mega:true, regional:true, gmax:true, otra:false}, order:'national', genBreak:false, spread:true, quick:false, lang:''};
+const SVG = {
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L2.9 9.4l6.3-.9z"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  tickC:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.8 3.8 7.2-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  album:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8.5" y="7" width="7" height="10" rx="1.2"/></svg>',
+  starO:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+};
+
+/* ---------- Utilidades ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const pad = n => '#' + String(n).padStart(4,'0');
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+let toastT;
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),2200); }
+const nm = e => LANG === 'en' ? (e.en || e.name) : e.name;
+const fm = e => LANG === 'en' ? e.fe : e.f;
+const fullName = e => fm(e) ? `${nm(e)} · ${fm(e)}` : nm(e);
+function spr(e, extra=''){
+  const i = e.sp, s = Math.floor(i/400), r = i%400, c = r%20, w = Math.floor(r/20);
+  return `class="spr ${extra}" style="background-image:url(sheet-${s}.png);background-position:${(c*100/19).toFixed(4)}% ${(w*100/19).toFixed(4)}%" role="img" aria-label="${esc(nm(e))}"`;
+}
+
+/* ---------- Estado ---------- */
+let DEX = [], BY = new Map();
+let S = blankState();
+function blankState(){ return {v:1, owned:{}, cards:{}, wish:[], got:[], settings:structuredClone(DEFAULTS), updatedAt:0}; }
+function fixState(o){
+  const s = blankState();
+  if (o && typeof o === 'object'){
+    if (o.owned && typeof o.owned==='object') s.owned = o.owned;
+    if (o.cards && typeof o.cards==='object') s.cards = o.cards;
+    if (Array.isArray(o.wish)) s.wish = o.wish.filter(w=>w && w.k);
+    if (Array.isArray(o.got)) s.got = o.got.filter(w=>w && w.k);
+    if (o.settings) s.settings = {...DEFAULTS, ...o.settings, cats:{...DEFAULTS.cats, ...(o.settings.cats||{})}};
+    s.updatedAt = +o.updatedAt || 0;
+  }
+  s.settings.rows = Math.min(10, Math.max(1, +s.settings.rows||3));
+  s.settings.cols = Math.min(10, Math.max(1, +s.settings.cols||3));
+  return s;
+}
+const LS_KEY = 'pokedex-viviente-v1';
+function loadLocal(){ try { const r = localStorage.getItem(LS_KEY); if (r) S = fixState(JSON.parse(r)); } catch(e){} }
+function saveLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e){} }
+function applyLang(){
+  const want = S.settings.lang || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en');
+  LANG = L[want] ? want : 'es';
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('.lang-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  renderNav();
+}
+function setLang(l){ S.settings.lang = l; commit(); applyLang(); refreshSync(); render(); if (sheetId != null) openSheet(sheetId, true); if (!$('#store').hidden) renderStore(); }
+
+/* Sincronización con la cuenta */
+let dbRef = null, writing = false, dirty = false, writeT = null, syncKey = 'syncLocal', syncState = '';
+let ME = null, acctState = 'checking';
+function setSync(state, key){ syncState = state; syncKey = key; refreshSync(); }
+function refreshSync(){
+  $('#syncDot').className = 'dot ' + (syncState||'');
+  const who = ME && ME.name ? ME.name.split(' ')[0] + ' · ' : '';
+  $('#syncTxt').textContent = who + t(syncKey);
+}
+function setAcct(state){ acctState = state; if (tab === 'ajustes' || tab === 'album' || tab === 'escanear') render(); }
+function commit(){
+  S.updatedAt = Date.now();
+  saveLocal();
+  if (!dbRef) return;
+  dirty = true; clearTimeout(writeT);
+  setSync('busy','syncSaving');
+  writeT = setTimeout(flush, 700);
+}
+async function flush(){
+  if (!dbRef || writing || !dirty) return;
+  writing = true; dirty = false;
+  try { await dbRef.set(JSON.parse(JSON.stringify(S))); setSync('ok','syncOk'); }
+  catch(e){
+    if (e && e.code === 'unavailable'){ dirty = true; setTimeout(flush, 1500 + Math.random()*1500); }
+    else if (e && e.code === 'invalid_argument'){ dbRef = null; setSync('', 'syncLocal'); }
+    else setSync('', 'syncErr');
+  }
+  writing = false;
+  if (dirty) flush();
+}
+async function connectDb(){
+  // Versión independiente: todo se guarda en este dispositivo
+  setSync('ok', 'syncLocal'); acctState = 'standalone';
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  return;
+  if (!window.claude || typeof window.claude.use !== 'function'){ setSync('', 'syncNoSession'); setAcct('local'); return; }
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const id = user ? await user.id() : null;
+    if (user && id){ try { ME = await user.me(); } catch(e){ ME = {id, name:'', avatarUrl:''}; } }
+    if (!db || !id){ setSync('', 'syncNoSession'); setAcct('local'); return; }
+    setAcct('signed');
+    dbRef = db.doc('data/users/' + id + '/state');
+    let first = true;
+    const timer = setTimeout(()=>{ if (first) setSync('busy','syncOffline'); }, 10000);
+    dbRef.onSnapshot(snap => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      if (snap.exists){
+        const remote = fixState(snap.data());
+        if (remote.updatedAt > S.updatedAt){ S = remote; saveLocal(); applyLang(); rerender(); }
+        else if (remote.updatedAt < S.updatedAt && first){ dirty = true; flush(); }
+      } else if (first && S.updatedAt > 0){ dirty = true; flush(); }
+      if (!snap.metadata.fromCache){ first = false; if (!writing && !dirty) setSync('ok','syncOk'); }
+    }, err => { clearTimeout(timer); setSync('', 'syncLocal'); if (err && err.code !== 'unavailable') dbRef = null; });
+  } catch(e){ setSync('', 'syncLocal'); }
+}
+
+/* ---------- Catálogo y distribución en el álbum ---------- */
+const CAT_ORDER = {base:0, regional:1, mega:2, gmax:3, otra:4};
+let LIST = [], POS = new Map(), PAGES = [];
+function buildList(){
+  const st = S.settings, cats = st.cats;
+  let arr = DEX.filter(e => cats[e.c]);
+  if (st.order === 'national') arr.sort((a,b) => a.n - b.n || CAT_ORDER[a.c] - CAT_ORDER[b.c] || a.id - b.id);
+  else arr.sort((a,b) => CAT_ORDER[a.c] - CAT_ORDER[b.c] || a.n - b.n || a.id - b.id);
+  LIST = arr;
+  const per = st.rows * st.cols;
+  PAGES = []; POS = new Map();
+  let page = [], lastGen = null, lastCat = null;
+  const push = e => { if (page.length === per){ PAGES.push(page); page = []; } page.push(e); };
+  for (const e of arr){
+    const breakKey = st.order === 'national' ? e.g : e.c + ':' + (e.c==='base' ? e.g : '');
+    const doBreak = st.genBreak ? (lastGen !== null && breakKey !== lastGen) : (st.order !== 'national' && lastCat !== null && e.c !== lastCat);
+    if (doBreak && page.length){ while (page.length < per) page.push(null); PAGES.push(page); page = []; }
+    push(e); lastGen = breakKey; lastCat = e.c;
+  }
+  if (page.length){ while (page.length < per) page.push(null); PAGES.push(page); }
+  PAGES.forEach((p, pi) => p.forEach((e, si) => { if (e) POS.set(e.id, {page: pi, slot: si, row: Math.floor(si/st.cols)+1, col: si%st.cols+1}); }));
+}
+const ownedCount = () => LIST.reduce((n,e) => n + (S.owned[e.id] ? 1 : 0), 0);
+const wishFor = id => S.wish.filter(w => w.id === id);
+function locText(e, short){
+  const p = POS.get(e.id); if (!p) return t('hidden');
+  if (short) return t('locShort', {p: p.page+1, r: p.row, c: p.col});
+  return t('locLong', {p: p.page+1, s: Math.floor(p.page/2)+1, side: t(p.page%2===0 ? 'front' : 'back'), r: p.row, c: p.col});
+}
+function updateHeader(){
+  const o = ownedCount(), tot = LIST.length, pct = tot ? (o/tot*100) : 0;
+  $('#progNum').textContent = `${o} / ${tot}`;
+  $('#progPct').textContent = pct ? pct.toFixed(pct < 10 ? 1 : 0) + '%' : '';
+  $('#progBar').style.width = pct + '%';
+  const b = $('#wlBadge'); if (b){ b.hidden = !S.wish.length; b.textContent = S.wish.length; }
+}
+
+/* ---------- Navegación ---------- */
+const TABS = ['album','pokedex','escanear','wishlist','ajustes'];
+let tab = 'album';
+function renderNav(){
+  $('#tabs').setAttribute('aria-label', t('tabsAria'));
+  $('#tabsIn').innerHTML = `
+    <a href="#album" data-tab="album">${SVG.album}${t('tabAlbum')}</a>
+    <a href="#pokedex" data-tab="pokedex">${SVG.list}${t('tabDex')}</a>
+    <a href="#escanear" data-tab="escanear" class="scan-tab"><span class="scan-ic">${SVG.scan}</span>${t('tabScan')}</a>
+    <a href="#wishlist" data-tab="wishlist">${SVG.starO}${t('tabWish')}<span class="badge" id="wlBadge" hidden></span></a>
+    <a href="#ajustes" data-tab="ajustes">${SVG.gear}${t('tabSet')}</a>`;
+  markNav(); updateHeader();
+}
+function markNav(){ document.querySelectorAll('#tabsIn a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }); }
+function route(){
+  const h = location.hash.replace('#','');
+  tab = TABS.includes(h) ? h : 'album';
+  if (!$('#store').hidden){ $('#store').hidden = true; document.body.style.overflow = ''; }
+  if (sheetId != null) closeSheet();
+  if (tab !== 'album') document.body.classList.remove('land');
+  markNav();
+  render();
+  window.scrollTo(0,0);
+}
+function render(){
+  updateHeader();
+  if (!DEX.length) return;
+  if (tab === 'album') renderAlbum();
+  else if (tab === 'pokedex') renderDex();
+  else if (tab === 'wishlist') renderWish();
+  else if (tab === 'escanear') renderScan();
+  else renderSettings();
+}
+function rerender(){ buildList(); render(); if (sheetId != null) openSheet(sheetId, true); if (!$('#store').hidden) renderStore(); }
+function signinBanner(){
+  if (acctState !== 'local') return '';
+  return `<div class="signin-banner"><span style="flex:1">${esc(t('signinBanner'))} <a href="https://claude.ai/login" target="_blank" rel="noopener">${esc(t('signinLink'))}</a> ${esc(t('signinAfter'))}</span></div>`;
+}
+
+/* ---------- Álbum ---------- */
+let curPage = 0, pagesPerView = 1, dragMoved = false;
+const isLand = () => window.innerWidth > window.innerHeight && window.innerHeight <= 560;
+function layoutAlbum(){
+  const st = S.settings, main = $('#main');
+  const land = isLand();
+  const avail = main.clientWidth;
+  const wide = (window.innerWidth >= 820 || land) && st.spread;
+  pagesPerView = wide ? 2 : 1;
+  const gapPx = st.cols >= 6 ? 3 : st.cols >= 4 ? 5 : (land ? 5 : 8);
+  const innerW = avail - 24 - (wide ? 24 : 0);
+  let pageW = innerW / pagesPerView;
+  const availH = window.innerHeight - (land ? 128 : 330);
+  const pocketWFromH = ((availH - gapPx*(st.rows+1)) / st.rows) * 63/88;
+  const pageWFromH = pocketWFromH * st.cols + gapPx*(st.cols+1);
+  if (availH > (land ? 100 : 200)) pageW = Math.min(pageW, pageWFromH);
+  pageW = Math.max(land ? 100 : 160, Math.floor(pageW));
+  const pw = (pageW - gapPx*(st.cols+1)) / st.cols;
+  const b = $('.binder');
+  b.style.setProperty('--page-w', pageW + 'px');
+  b.style.setProperty('--cols', st.cols);
+  b.style.setProperty('--gap', gapPx + 'px');
+  b.style.setProperty('--pw', pw + 'px');
+  b.style.setProperty('--spread-gap', wide ? '3px' : '0px');
+  return pw;
+}
+function pocketHTML(e, tiny){
+  if (!e) return `<div class="pocket blank" aria-hidden="true"></div>`;
+  const own = !!S.owned[e.id], w = wishFor(e.id).length;
+  return `<button class="pocket ${own?'owned':''} ${tiny?'tiny':''}" data-id="${e.id}" aria-label="${esc(fullName(e))}${own ? t('ownedA') : t('missingA')}">
+    ${own ? `<span class="tick">${SVG.tickC}</span>` : ''}${w ? `<span class="star">${SVG.star}</span>` : ''}
+    <span ${spr(e, own ? '' : 'missing')}></span>
+    <span class="num">${pad(e.n)}</span><span class="nm">${esc(nm(e))}</span>${fm(e) ? `<span class="fm">${esc(fm(e))}</span>` : ''}</button>`;
+}
+function renderAlbum(){
+  const st = S.settings;
+  const main = $('#main');
+  main.innerHTML = signinBanner() + `
+    <div class="album-tools">
+      <div class="search"><span aria-hidden="true">${SVG.search}</span><input type="search" id="albumSearch" placeholder="${esc(t('search'))}" autocomplete="off"><div class="results" id="albumResults" hidden></div></div>
+      <label class="quick" title="${esc(t('quickTitle'))}"><span class="switch"><input type="checkbox" id="quick" ${st.quick?'checked':''}><span></span></span>${t('quick')}</label>
+    </div>
+    <div class="binder"><div class="pages" id="pages" tabindex="0" aria-label="${esc(t('pagesAria'))}"></div>
+      <div class="pager">
+        <button class="icon-btn" id="pgPrev" aria-label="${esc(t('prev'))}">${SVG.prev}</button>
+        <input type="range" id="pgRange" min="1" value="1" aria-label="${esc(t('goto'))}">
+        <div class="where" id="pgWhere"></div>
+        <button class="icon-btn" id="pgNext" aria-label="${esc(t('next'))}">${SVG.next}</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:linear-gradient(160deg,#f7f3e6,#e9e2cc)"></i>${t('have')}</span>
+      <span><i class="sw" style="background:var(--binder)"></i>${t('missing')}</span>
+      <span style="color:var(--gold)">${SVG.star.replace('<svg','<svg width="14" height="14"')}</span><span style="margin-left:-10px">${t('inWish')}</span>
+      <span class="muted">${t('albumInfo', {r: st.rows, c: st.cols, n: st.rows*st.cols, p: PAGES.length, h: Math.ceil(PAGES.length/2)})}</span>
+    </div>
+    <p class="hint muted">${t('hintSwipe')}${window.innerWidth < 820 ? t('hintRotate') : ''}.</p>`;
+  document.body.classList.toggle('land', isLand());
+  const pw = layoutAlbum();
+  const tiny = pw < 70;
+  const pages = $('#pages');
+  let html = '';
+  for (let i = 0; i < PAGES.length; i += pagesPerView){
+    html += '<div class="spread">';
+    for (let j = 0; j < pagesPerView; j++){
+      const p = PAGES[i+j];
+      if (j > 0) html += '<div class="spine" aria-hidden="true"></div>';
+      if (!p){ html += '<div class="page empty"></div>'; continue; }
+      html += `<div class="page" data-page="${i+j}">${p.map(e => pocketHTML(e, tiny)).join('')}<span class="page-label">${i+j+1}</span></div>`;
+    }
+    html += '</div>';
+  }
+  pages.innerHTML = html;
+  const range = $('#pgRange'); range.max = Math.max(1, Math.ceil(PAGES.length / pagesPerView));
+  curPage = Math.min(curPage, PAGES.length-1);
+  requestAnimationFrame(() => goPage(curPage, false));
+  let st2;
+  pages.addEventListener('scroll', () => { clearTimeout(st2); st2 = setTimeout(syncPage, 60); }, {passive:true});
+  pages.addEventListener('click', ev => { if (dragMoved){ dragMoved = false; return; } const b = ev.target.closest('.pocket[data-id]'); if (b) tapPocket(+b.dataset.id, b); });
+  let drag = null;
+  pages.addEventListener('pointerdown', ev => {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+    drag = {x: ev.clientX, left: pages.scrollLeft, id: ev.pointerId}; dragMoved = false;
+  });
+  pages.addEventListener('pointermove', ev => {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const dx = ev.clientX - drag.x;
+    if (!dragMoved && Math.abs(dx) > 6){ dragMoved = true; pages.classList.add('dragging'); try { pages.setPointerCapture(drag.id); } catch(e){} }
+    if (dragMoved) pages.scrollLeft = drag.left - dx;
+  });
+  const endDrag = ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, start = Math.round(drag.left / pages.clientWidth);
+    drag = null;
+    if (!dragMoved) return;
+    pages.classList.remove('dragging');
+    const step = Math.abs(dx) > pages.clientWidth * 0.12 ? (dx < 0 ? 1 : -1) : 0;
+    goPage((start + step) * pagesPerView);
+  };
+  pages.addEventListener('pointerup', endDrag);
+  pages.addEventListener('pointercancel', endDrag);
+  pages.addEventListener('keydown', ev => { if (ev.key==='ArrowRight'){ ev.preventDefault(); goPage(curPage+pagesPerView); } if (ev.key==='ArrowLeft'){ ev.preventDefault(); goPage(curPage-pagesPerView); } });
+  $('#pgPrev').onclick = () => goPage(curPage - pagesPerView);
+  $('#pgNext').onclick = () => goPage(curPage + pagesPerView);
+  range.oninput = () => goPage((+range.value - 1) * pagesPerView);
+  $('#quick').onchange = ev => { S.settings.quick = ev.target.checked; commit(); toast(t(ev.target.checked ? 'quickOn' : 'quickOff')); };
+  const inp = $('#albumSearch'), res = $('#albumResults');
+  inp.oninput = () => {
+    const q = inp.value.trim(); if (!q){ res.hidden = true; return; }
+    const hits = searchDex(q, LIST).slice(0, 12);
+    res.innerHTML = hits.length ? hits.map(e => `<button data-id="${e.id}"><span ${spr(e, S.owned[e.id]?'':'missing')}></span><span><b>${esc(fullName(e))}</b><br><small class="muted">${pad(e.n)} · ${esc(locText(e,true))}</small></span></button>`).join('') : `<div style="padding:12px" class="muted">${esc(t('noAlbumHits'))}</div>`;
+    res.hidden = false;
+  };
+  res.onclick = ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; res.hidden = true; inp.value = ''; inp.blur(); jumpTo(+b.dataset.id); };
+  inp.onblur = () => setTimeout(() => res.hidden = true, 200);
+  updatePager();
+}
+function syncPage(){
+  const pages = $('#pages'); if (!pages) return;
+  const idx = Math.round(pages.scrollLeft / pages.clientWidth);
+  curPage = Math.min(PAGES.length-1, idx * pagesPerView);
+  updatePager();
+}
+function updatePager(){
+  const w = $('#pgWhere'); if (!w) return;
+  const a = curPage + 1, b = Math.min(PAGES.length, curPage + pagesPerView);
+  w.textContent = (pagesPerView > 1 && b > a ? t('pgs', {a, b}) : t('pg', {a})) + ` / ${PAGES.length}`;
+  $('#pgRange').value = Math.floor(curPage / pagesPerView) + 1;
+  $('#pgPrev').disabled = curPage <= 0; $('#pgNext').disabled = curPage + pagesPerView >= PAGES.length;
+}
+function goPage(p, smooth=true){
+  const pages = $('#pages'); if (!pages) return;
+  p = Math.max(0, Math.min(PAGES.length-1, p));
+  const idx = Math.floor(p / pagesPerView);
+  curPage = idx * pagesPerView;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  pages.scrollTo({left: idx * pages.clientWidth, behavior: smooth && !reduce ? 'smooth' : 'auto'});
+  updatePager();
+}
+function jumpTo(id){
+  const p = POS.get(id); if (!p){ toast(t('hiddenToast')); return; }
+  if (tab !== 'album'){ curPage = p.page; location.hash = 'album'; setTimeout(() => flashPocket(id), 450); return; }
+  goPage(p.page); setTimeout(() => flashPocket(id), 400);
+}
+function flashPocket(id){ const el = document.querySelector(`.pocket[data-id="${id}"]`); if (el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }
+function tapPocket(id, el){
+  if (S.settings.quick){
+    toggleOwned(id);
+    const e = BY.get(id);
+    el.outerHTML = pocketHTML(e, el.classList.contains('tiny'));
+    updateHeader();
+    toast(S.owned[id] ? `${fullName(e)} ✓` : t('unmarked', {n: fullName(e)}));
+  } else openSheet(id);
+}
+function toggleOwned(id, val){
+  const on = val === undefined ? !S.owned[id] : val;
+  if (on) S.owned[id] = Date.now(); else delete S.owned[id];
+  commit();
+}
+
+/* ---------- Búsqueda ---------- */
+function searchDex(q, pool){
+  const nq = norm(q).replace(/^#/,'');
+  const num = /^\d+$/.test(nq) ? +nq : null;
+  const out = [];
+  for (const e of pool) if (num !== null ? e.n === num : e.key.includes(nq)) out.push(e);
+  if (num === null) out.sort((a,b) => (a.key.startsWith(nq)?0:1) - (b.key.startsWith(nq)?0:1) || a.n - b.n);
+  return out;
+}
+
+/* ---------- Pokédex (lista) ---------- */
+const DV = {q:'', filter:'all', gen:'0', limit:150};
+function renderDex(){
+  const main = $('#main');
+  const gens = t('gens');
+  main.innerHTML = `
+    <div class="list-tools">
+      <div class="search"><span aria-hidden="true">${SVG.search}</span><input type="search" id="dexQ" placeholder="${esc(t('dexSearch'))}" value="${esc(DV.q)}" autocomplete="off"></div>
+      <div class="row">
+        <div class="chips" role="group" aria-label="${esc(t('filter'))}">
+          ${[['all','fAll'],['miss','fMiss'],['own','fOwn'],['wish','fWish']].map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${DV.filter===k}">${t(l)}</button>`).join('')}
+        </div>
+        <select id="dexGen" aria-label="${esc(t('gen'))}">
+          <option value="0">${t('allGens')}</option>
+          ${gens.slice(1).map((n,i) => `<option value="${i+1}" ${DV.gen==String(i+1)?'selected':''}>${t('genN', {g: i+1, n})}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div id="dexList"></div>`;
+  $('#dexQ').oninput = ev => { DV.q = ev.target.value; DV.limit = 150; drawDexList(); };
+  main.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { DV.filter = b.dataset.f; DV.limit = 150; main.querySelectorAll('.chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x===b)); drawDexList(); });
+  $('#dexGen').onchange = ev => { DV.gen = ev.target.value; DV.limit = 150; drawDexList(); };
+  drawDexList();
+}
+function dexRowHTML(e){
+  const own = !!S.owned[e.id], w = wishFor(e.id).length;
+  return `<div class="dex-row" data-id="${e.id}">
+    <span ${spr(e, own?'':'missing')}></span>
+    <div class="info" data-open="${e.id}"><div class="t">${esc(nm(e))}${fm(e) ? ` <span class="muted" style="font-weight:500">· ${esc(fm(e))}</span>` : ''}${w ? ` <span style="color:var(--gold)">★</span>` : ''}</div>
+      <div class="s"><span class="mono">${pad(e.n)}</span> · ${esc(locText(e,true))}${S.cards[e.id] ? ' · ' + esc(S.cards[e.id]) : ''}</div></div>
+    <button class="check" data-own="${e.id}" aria-pressed="${own}" aria-label="${esc(t(own ? 'unmark' : 'mark'))} ${esc(fullName(e))}">${SVG.tick}</button></div>`;
+}
+function drawDexList(){
+  let pool = LIST;
+  if (DV.gen !== '0') pool = pool.filter(e => e.g === +DV.gen);
+  if (DV.filter === 'miss') pool = pool.filter(e => !S.owned[e.id]);
+  if (DV.filter === 'own') pool = pool.filter(e => S.owned[e.id]);
+  if (DV.filter === 'wish') pool = pool.filter(e => wishFor(e.id).length);
+  if (DV.q.trim()) pool = searchDex(DV.q.trim(), pool);
+  const box = $('#dexList');
+  if (!pool.length){ box.innerHTML = `<div class="empty-state"><h3>${t('nothing')}</h3>${esc(DV.filter==='miss' && !DV.q ? t('nothingMiss') : t('nothingSub'))}</div>`; return; }
+  const shown = pool.slice(0, DV.limit);
+  const gens = t('gens');
+  let html = '<div class="dex">', lastG = null;
+  const showHeads = !DV.q.trim() && S.settings.order === 'national';
+  for (const e of shown){
+    if (showHeads && e.g !== lastG){
+      const all = LIST.filter(x => x.g === e.g), o = all.filter(x => S.owned[x.id]).length;
+      html += `<div class="gen-head"><span>${t('genN', {g: e.g, n: gens[e.g]})}</span><span class="mono muted">${o}/${all.length}</span></div>`; lastG = e.g;
+    }
+    html += dexRowHTML(e);
+  }
+  html += '</div>';
+  if (pool.length > shown.length) html += `<div class="more"><button class="btn" id="dexMore">${t('more', {n: pool.length - shown.length})}</button></div>`;
+  else html += `<p class="muted" style="text-align:center;font-size:13px">${t('results', {n: pool.length})}</p>`;
+  box.innerHTML = html;
+  const more = $('#dexMore'); if (more) more.onclick = () => { DV.limit += 300; drawDexList(); };
+  box.onclick = ev => {
+    const c = ev.target.closest('[data-own]');
+    if (c){ const id = +c.dataset.own; toggleOwned(id); c.closest('.dex-row').outerHTML = dexRowHTML(BY.get(id)); updateHeader(); return; }
+    const o = ev.target.closest('[data-open]'); if (o) openSheet(+o.dataset.open);
+  };
+}
+
+/* ---------- Hoja de detalle ---------- */
+let sheetId = null, sheetPrio = 2;
+function openSheet(id, refresh){
+  const e = BY.get(id); if (!e) return;
+  sheetId = id;
+  const own = !!S.owned[id];
+  const wl = wishFor(id);
+  const p = POS.get(id);
+  const ty = t('types');
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div>
+    <div class="sh-head">
+      <span ${spr(e)}></span>
+      <div style="min-width:0;flex:1">
+        <div class="eyebrow mono">${pad(e.n)} · Gen ${e.g} ${e.l ? '· ' + esc(t('legendary')) : ''}</div>
+        <h2>${esc(nm(e))}</h2>${fm(e) ? `<div class="muted" style="font-weight:600">${esc(fm(e))}</div>` : ''}
+        <div class="types">${(e.t||[]).map(x => `<span class="type" style="background:${TYPE_COLORS[x]||'#888'}">${esc(ty[x]||x)}</span>`).join('')}</div>
+      </div>
+      <button class="icon-btn" id="shClose" aria-label="${esc(t('close'))}" style="align-self:flex-start">${SVG.close}</button>
+    </div>
+    <div class="loc">
+      ${p ? `<div><small>${t('page')}</small><b>${p.page+1}</b></div><div><small>${t('sheetW')}</small><b>${Math.floor(p.page/2)+1} ${p.page%2?'B':'A'}</b></div><div><small>${t('rowCol')}</small><b>${p.row} · ${p.col}</b></div>` : `<div><small>${t('album')}</small><b style="font-size:14px">${t('hidden')}</b></div>`}
+      ${p && tab!=='album' ? `<button class="btn sm" id="shGo">${t('seeInAlbum')}</button>` : ''}
+    </div>
+    <label class="own-toggle ${own?'on':''}">
+      <span class="txt"><b>${t(own ? 'haveIt' : 'missIt')}</b><small>${t(own ? 'haveItSub' : 'missItSub')}</small></span>
+      <span class="switch"><input type="checkbox" id="shOwn" ${own?'checked':''}><span></span></span>
+    </label>
+    <div class="field"><label for="shCard">${t('cardHave')}</label>
+      <input type="text" id="shCard" placeholder="${esc(t('cardHavePh'))}" value="${esc(S.cards[id]||'')}"></div>
+    <div class="sh-sec">
+      <h3>${t('wish')}</h3>
+      ${wl.map(w => `<div class="mini-wish"><span class="prio">${'★'.repeat(w.prio||1)}</span><span><b>${esc(w.card||t('anyCard'))}</b>${w.set||w.num ? ' · ' + esc([w.set,w.num].filter(Boolean).join(' ')) : ''}</span><button class="btn sm ghost" data-delw="${esc(w.k)}" aria-label="${esc(t('removeWish'))}">${SVG.trash}</button></div>`).join('')}
+      <div class="form-grid" style="margin-top:8px">
+        <div class="field full"><label for="wCard">${t('wantCard')}</label><input type="text" id="wCard" placeholder="${esc(t('wantCardPh', {n: nm(e)}))}"></div>
+        <div class="field"><label for="wSet">${t('set')}</label><input type="text" id="wSet" placeholder="${esc(t('setPh'))}"></div>
+        <div class="field"><label for="wNum">${t('num')}</label><input type="text" id="wNum" placeholder="${esc(t('numPh'))}"></div>
+        <div class="field full"><label for="wNote">${t('notes')}</label><input type="text" id="wNote" placeholder="${esc(t('notesPh'))}"></div>
+        <div class="field full"><label>${t('prio')}</label><div class="stars" id="wPrio">${[1,2,3].map(i => `<button type="button" data-p="${i}" aria-pressed="${i<=sheetPrio}" aria-label="${esc(t('prioN', {n: i}))}">${SVG.star}</button>`).join('')}</div></div>
+        <div class="full"><button class="btn primary" id="wAdd" style="width:100%">${SVG.plus} ${t('addWish')}</button></div>
+      </div>
+    </div>`;
+  sh.hidden = false; $('#scrim').hidden = false;
+  if (!refresh) requestAnimationFrame(() => { sh.classList.add('on'); $('#scrim').classList.add('on'); });
+  $('#shClose').onclick = closeSheet;
+  const go = $('#shGo'); if (go) go.onclick = () => { closeSheet(); jumpTo(id); };
+  $('#shOwn').onchange = ev => { toggleOwned(id, ev.target.checked); afterChange(id); openSheet(id, true); };
+  $('#shCard').onchange = ev => { const v = ev.target.value.trim(); if (v) S.cards[id] = v; else delete S.cards[id]; commit(); afterChange(id); };
+  $('#wPrio').onclick = ev => { const b = ev.target.closest('[data-p]'); if (!b) return; sheetPrio = +b.dataset.p; $('#wPrio').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.p <= sheetPrio)); };
+  $('#wAdd').onclick = () => {
+    S.wish.push({k: uid(), id, card: $('#wCard').value.trim(), set: $('#wSet').value.trim(), num: $('#wNum').value.trim(), note: $('#wNote').value.trim(), prio: sheetPrio, at: Date.now()});
+    commit(); afterChange(id); toast(t('added')); openSheet(id, true);
+  };
+  sh.querySelectorAll('[data-delw]').forEach(b => b.onclick = () => { S.wish = S.wish.filter(w => w.k !== b.dataset.delw); commit(); afterChange(id); openSheet(id, true); });
+}
+function closeSheet(){
+  const sh = $('#sheet'); sh.classList.remove('on'); $('#scrim').classList.remove('on'); sheetId = null;
+  setTimeout(() => { if (sheetId == null){ sh.hidden = true; $('#scrim').hidden = true; } }, 260);
+}
+function afterChange(id){
+  updateHeader();
+  if (tab === 'album'){ const el = document.querySelector(`.pocket[data-id="${id}"]`); if (el) el.outerHTML = pocketHTML(BY.get(id), el.classList.contains('tiny')); }
+  else if (tab === 'pokedex'){ const el = document.querySelector(`.dex-row[data-id="${id}"]`); if (el) el.outerHTML = dexRowHTML(BY.get(id)); }
+  else if (tab === 'wishlist') renderWish();
+}
+$('#scrim').onclick = closeSheet;
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape'){ if (!$('#store').hidden) closeStore(); else if (sheetId != null) closeSheet(); } });
+
+/* ---------- Wishlist ---------- */
+function wishSorted(){ return [...S.wish].sort((a,b) => (b.prio||1)-(a.prio||1) || BY.get(a.id).n - BY.get(b.id).n); }
+function wishLine(w){ const e = BY.get(w.id); return [w.card || t('anyCardOf', {n: fullName(e)}), [w.set, w.num].filter(Boolean).join(' '), w.note].filter(Boolean).join(' · '); }
+function renderWish(){
+  const main = $('#main');
+  const list = wishSorted();
+  main.innerHTML = `
+    <div class="wl-head"><h2>${t('wishTitle')}</h2>
+      <button class="btn" id="wlCopy" ${list.length?'':'disabled'}>${t('copyList')}</button>
+      <button class="btn primary" id="wlStore">${t('storeMode')}</button></div>
+    <div class="search" style="margin-bottom:12px"><span aria-hidden="true">${SVG.search}</span><input type="search" id="wlAddQ" placeholder="${esc(t('addSearch'))}" autocomplete="off"><div class="results" id="wlRes" hidden></div></div>
+    ${list.length ? `<div class="wish">${list.map(w => { const e = BY.get(w.id); return `
+      <div class="wcard"><span ${spr(e, S.owned[e.id]?'':'missing')}></span>
+        <div class="body"><div class="prio">${'★'.repeat(w.prio||1)}</div>
+          <div class="t">${esc(w.card || t('anyOf', {n: nm(e)}))}</div>
+          <div class="s">${esc(fullName(e))} · <span class="mono">${pad(e.n)}</span>${w.set||w.num ? ' · ' + esc([w.set,w.num].filter(Boolean).join(' ')) : ''}</div>
+          ${w.note ? `<div class="s">${esc(w.note)}</div>` : ''}</div>
+        <div class="acts"><button class="btn sm primary" data-got="${esc(w.k)}">${t('got')}</button><button class="btn sm" data-edit="${e.id}">${t('see')}</button></div></div>`; }).join('')}</div>`
+    : `<div class="empty-state"><h3>${t('wishEmpty')}</h3>${esc(t('wishEmptySub'))}</div>`}
+    ${S.got.length ? `<details class="got"><summary>${t('gotList', {n: S.got.length})}</summary><div class="wish">${[...S.got].reverse().slice(0,50).map(w => { const e = BY.get(w.id); return e ? `<div class="wcard"><span ${spr(e)}></span><div class="body"><div class="t">${esc(w.card || fullName(e))}</div><div class="s">${esc([w.set,w.num].filter(Boolean).join(' '))} · ${new Date(w.gotAt||w.at).toLocaleDateString(t('dateLoc'))}</div></div><button class="btn sm ghost" data-undo="${esc(w.k)}">${t('giveBack')}</button></div>` : ''; }).join('')}</div></details>` : ''}`;
+  main.onclick = ev => {
+    if (tab !== 'wishlist') return;
+    const g = ev.target.closest('[data-got]'); if (g){ gotWish(g.dataset.got); return; }
+    const ed = ev.target.closest('[data-edit]'); if (ed){ openSheet(+ed.dataset.edit); return; }
+    const u = ev.target.closest('[data-undo]'); if (u){ const i = S.got.findIndex(w => w.k === u.dataset.undo); if (i>=0){ const [w] = S.got.splice(i,1); delete w.gotAt; S.wish.push(w); commit(); renderWish(); updateHeader(); } }
+  };
+  $('#wlStore').onclick = openStore;
+  $('#wlCopy').onclick = async () => {
+    const txt = t('copyHead') + '\n' + wishSorted().map(w => '• ' + wishLine(w)).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast(t('copied')); } catch(e){ toast(t('copyFail')); }
+  };
+  const inp = $('#wlAddQ'), res = $('#wlRes');
+  inp.oninput = () => {
+    const q = inp.value.trim(); if (!q){ res.hidden = true; return; }
+    const hits = searchDex(q, DEX).slice(0, 12);
+    res.innerHTML = hits.map(e => `<button data-id="${e.id}"><span ${spr(e, S.owned[e.id]?'':'missing')}></span><span><b>${esc(fullName(e))}</b><br><small class="muted">${pad(e.n)}${S.owned[e.id] ? ' · ' + esc(t('alreadyHave')) : ''}</small></span></button>`).join('') || `<div style="padding:12px" class="muted">${t('noHits')}</div>`;
+    res.hidden = false;
+  };
+  res.onclick = ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; res.hidden = true; inp.value = ''; openSheet(+b.dataset.id); setTimeout(() => { const c = $('#wCard'); if (c) c.focus(); }, 300); };
+  inp.onblur = () => setTimeout(() => res.hidden = true, 200);
+}
+function gotWish(k){
+  const i = S.wish.findIndex(w => w.k === k); if (i < 0) return;
+  const [w] = S.wish.splice(i,1); w.gotAt = Date.now(); S.got.push(w);
+  if (S.got.length > 300) S.got = S.got.slice(-300);
+  const e = BY.get(w.id);
+  if (!S.owned[w.id]) S.owned[w.id] = Date.now();
+  if (w.card && !S.cards[w.id]) S.cards[w.id] = [w.card, w.set, w.num].filter(Boolean).join(' · ');
+  commit(); updateHeader();
+  toast(t('markedAlbum', {n: fullName(e)}));
+  if (tab === 'wishlist') renderWish();
+  if (!$('#store').hidden) renderStore();
+}
+
+/* ---------- Modo tienda ---------- */
+let storeMode = 'wish';
+function openStore(){ $('#store').hidden = false; document.body.style.overflow = 'hidden'; renderStore(); }
+function closeStore(){ $('#store').hidden = true; document.body.style.overflow = ''; if (tab === 'wishlist') renderWish(); }
+function renderStore(){
+  const box = $('#store');
+  const list = wishSorted();
+  const missing = LIST.filter(e => !S.owned[e.id]);
+  box.innerHTML = `<div class="wrap">
+    <div class="store-top"><h2>${t(storeMode==='wish' ? 'storeWish' : 'storeMiss')}</h2><button class="btn" id="stClose">${SVG.close} ${t('close')}</button></div>
+    <div class="chips" style="margin-bottom:6px"><button class="chip" data-m="wish" aria-pressed="${storeMode==='wish'}">${t('storeTabWish', {n: list.length})}</button><button class="chip" data-m="miss" aria-pressed="${storeMode==='miss'}">${t('storeTabMiss', {n: missing.length})}</button></div>
+    ${storeMode === 'wish'
+      ? (list.length ? list.map(w => { const e = BY.get(w.id); return `<div class="store-item"><span ${spr(e)}></span><div style="flex:1;min-width:0"><div class="t">${esc(w.card || nm(e))}</div><div class="s">${w.set ? esc(w.set) + ' ' : ''}${w.num ? `<b>${esc(w.num)}</b>` : ''}${!w.set && !w.num ? esc(fullName(e)) + ' · ' + esc(t('anyCardShort')) : ''}</div>${w.note ? `<div class="s">${esc(w.note)}</div>` : ''}</div><button class="btn" data-got="${esc(w.k)}">${t('iHaveIt')}</button></div>`; }).join('') : `<p style="font-size:18px">${t('storeEmpty')}</p>`)
+      : `<div class="store-list-compact">${missing.map(e => `<div><span ${spr(e)}></span><span>${esc(nm(e))}${fm(e) ? ' ' + esc(fm(e)) : ''}</span></div>`).join('')}</div>`}
+  </div>`;
+  $('#stClose').onclick = closeStore;
+  box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { storeMode = b.dataset.m; renderStore(); box.scrollTo(0,0); });
+  box.querySelectorAll('[data-got]').forEach(b => b.onclick = () => gotWish(b.dataset.got));
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); } catch(e){}
+}
+
+/* ---------- Escáner ---------- */
+const SC = {img:null, url:'', status:'idle', msgKey:'', result:null, ctl:null};
+let samplerP = null;
+function getSampler(){
+  if (!samplerP) samplerP = (async () => {
+    if (!window.claude || typeof window.claude.use !== 'function') return null;
+    const s = await window.claude.use('sample'); if (!s) return null;
+    const lim = await s.limits().catch(() => null);
+    return lim && lim.images ? s : null;
+  })().catch(() => null);
+  return samplerP;
+}
+const scanPrompt = () => `You are an expert on the Pokémon Trading Card Game. The image is a photo of a card (it may be in any language, tilted or with glare).
+Identify which Pokémon is the subject of the card (the name printed at the top). If the card features several Pokémon (TAG TEAM, etc.), include all of them.
+Reply ONLY with JSON in this shape:
+{"pokemon":[{"dex":6,"name_en":"Charizard","form":"base"}],"card":"Charizard ex","set":"Obsidian Flames","number":"125/197","notes":""}
+- "dex": National Pokédex number of the species (integer).
+- "form": one of "base","mega","mega-x","mega-y","mega-z","primal","alola","galar","hisui","paldea","gmax","other". A "Mega ... ex" card is "mega"; a Gigantamax "VMAX" is "gmax"; "Alolan"/"de Alola" is "alola"; etc. Normal V/VMAX/ex/GX cards are "base" unless they show a form.
+- "card": the card name exactly as printed. "set" and "number": the set and collector number if readable (otherwise empty string).
+- If it isn't a Pokémon card (Trainer, Energy) or can't be read, return {"pokemon":[],"card":"","set":"","number":"","notes":"short reason in ${t('scanNotesLang')}"}.`;
+function matchEntry(p){
+  const dex = parseInt(p && p.dex, 10); if (!dex) return null;
+  const cands = DEX.filter(e => e.n === dex); if (!cands.length) return null;
+  const form = String(p.form || 'base').toLowerCase();
+  const base = cands.find(e => e.c === 'base') || cands[0];
+  let pick = null;
+  if (form.startsWith('mega')){
+    const megas = cands.filter(e => e.c === 'mega' && e.f !== 'Primigenio');
+    const xyz = form.split('-')[1];
+    pick = (xyz && megas.find(e => e.f.toLowerCase().endsWith(' ' + xyz))) || megas[0];
+  } else if (form === 'primal') pick = cands.find(e => e.f === 'Primigenio');
+  else if (['alola','galar','hisui','paldea'].includes(form)) pick = cands.find(e => e.c === 'regional' && norm(e.f).includes(form));
+  else if (form === 'gmax') pick = cands.find(e => e.c === 'gmax');
+  return pick || base;
+}
+function renderScan(){
+  const main = $('#main');
+  const r = SC.result;
+  main.innerHTML = signinBanner() + `<div class="scan-hero">
+    <div class="scan-drop" hidden>
+      <h2>${t('scanTitle')}</h2>
+      <p>${t('scanSub')}</p>
+      <div class="scan-frame">${SC.url ? `<img src="${SC.url}" alt="${esc(t('photoAlt'))}">` : SVG.camera}</div>
+      ${SC.status === 'busy' ? `<div class="scan-status"><span class="spin"></span>${t('reading')}</div><button class="btn" id="scStop">${t('cancel')}</button>` : `
+      <div class="scan-btns"><button class="btn primary" id="scCam">${t('takePhoto')}</button><button class="btn" id="scGal">${t('gallery')}</button></div>`}
+      ${SC.status === 'error' || SC.status === 'off' ? `<p style="color:#ffcf8a">${esc(t(SC.msgKey))}</p>` : ''}
+    </div>
+    <div class="scan-drop" style="justify-items:stretch;text-align:left"><h2>${t('manualTitle')}</h2><p>${t('manualSub')}</p>
+      <div class="search"><span aria-hidden="true">${SVG.search}</span><input type="search" id="scQ" placeholder="${esc(t('manualPh'))}" autocomplete="off"><div class="results" id="scRes" hidden></div></div>
+    </div>
+    <div id="scResult">${r ? scanResultHTML(r) : ''}</div>
+  </div>`;
+  const cam = $('#scCam'); if (cam) cam.onclick = () => $('#camFile').click();
+  const gal = $('#scGal'); if (gal) gal.onclick = () => $('#galFile').click();
+  const stop = $('#scStop'); if (stop) stop.onclick = () => SC.ctl && SC.ctl.abort();
+  bindScanResult();
+  const inp = $('#scQ'), res = $('#scRes');
+  inp.oninput = () => {
+    const q = inp.value.trim(); if (!q){ res.hidden = true; return; }
+    res.innerHTML = searchDex(q, DEX).slice(0, 12).map(e => `<button data-id="${e.id}"><span ${spr(e)}></span><span><b>${esc(fullName(e))}</b><br><small class="muted">${pad(e.n)}</small></span></button>`).join('') || `<div style="padding:12px" class="muted">${t('noHits')}</div>`;
+    res.hidden = false;
+  };
+  res.onclick = ev => { const b = ev.target.closest('button[data-id]'); if (!b) return; res.hidden = true; inp.value = ''; SC.result = {entries:[BY.get(+b.dataset.id)], card:'', set:'', number:'', manual:true}; SC.status = 'idle'; renderScan(); $('#scResult').scrollIntoView({behavior:'smooth', block:'start'}); };
+  inp.onblur = () => setTimeout(() => res.hidden = true, 200);
+}
+function scanResultHTML(r){
+  if (!r.entries.length) return `<div class="verdict"><div class="big">${t('noPoke')}</div><div class="muted">${esc(r.notes || t('noPokeSub'))}</div></div>`;
+  const cardTxt = [r.card, r.set, r.number].filter(Boolean).join(' · ');
+  return r.entries.map(e => {
+    const own = !!S.owned[e.id];
+    const p = POS.get(e.id);
+    const baseE = DEX.find(x => x.n === e.n && x.c === 'base');
+    const altP = !p && baseE ? POS.get(baseE.id) : null;
+    return `<div class="verdict ${own ? 'have' : 'need'}">
+      <div class="head"><span ${spr(e)}></span><div style="min-width:0">
+        <div class="eyebrow mono">${pad(e.n)} · ${t(r.manual ? 'manual' : 'detected')}</div>
+        <div class="big">${t(own ? 'youHave' : 'youMiss')}</div>
+        <div style="font-weight:600">${esc(fullName(e))}</div>
+        ${cardTxt ? `<div class="cardinfo">${esc(t('scanned', {c: cardTxt}))}</div>` : ''}
+        ${own && S.cards[e.id] ? `<div class="cardinfo">${esc(t('inYourAlbum', {c: S.cards[e.id]}))}</div>` : ''}
+      </div></div>
+      ${p ? `<div><div class="eyebrow" style="margin-bottom:6px">${t(own ? 'isIn' : 'goesIn')}</div><div class="where-big"><div><small>${t('page')}</small><b>${p.page+1}</b></div><div><small>${t('row')}</small><b>${p.row}</b></div><div><small>${t('col')}</small><b>${p.col}</b></div><div><small>${t('slot')}</small><b>${p.slot+1}</b></div></div></div>`
+          : `<div class="cardinfo">${esc(t('hiddenForm'))}${altP ? esc(t('baseSlot', {n: nm(baseE), p: altP.page+1, r: altP.row, c: altP.col})) : ''}</div>`}
+      <div class="acts">
+        ${own ? '' : `<button class="btn primary" data-scown="${e.id}">${t('putIn')}</button>`}
+        ${p ? `<button class="btn" data-scgo="${e.id}">${t('seeInAlbum')}</button>` : ''}
+        <button class="btn" data-scwish="${e.id}">${SVG.star} ${t('toWish')}</button>
+      </div></div>`;
+  }).join('<div style="height:10px"></div>');
+}
+function bindScanResult(){
+  const box = $('#scResult'); if (!box) return;
+  box.onclick = ev => {
+    const o = ev.target.closest('[data-scown]');
+    if (o){ const id = +o.dataset.scown; const r = SC.result; toggleOwned(id, true);
+      const txt = [r.card, r.set, r.number].filter(Boolean).join(' · '); if (txt && !S.cards[id]){ S.cards[id] = txt; commit(); }
+      updateHeader(); toast(t('markedAlbum', {n: fullName(BY.get(id))})); box.innerHTML = scanResultHTML(r); return; }
+    const g = ev.target.closest('[data-scgo]'); if (g){ jumpTo(+g.dataset.scgo); return; }
+    const w = ev.target.closest('[data-scwish]');
+    if (w){ const id = +w.dataset.scwish, r = SC.result;
+      S.wish.push({k: uid(), id, card: r.card || '', set: r.set || '', num: r.number || '', note:'', prio:2, at: Date.now()});
+      commit(); updateHeader(); box.innerHTML = scanResultHTML(r); toast(t('added')); }
+  };
+}
+async function runScan(file){
+  if (!file) return;
+  if (SC.url) URL.revokeObjectURL(SC.url);
+  SC.img = file; SC.url = URL.createObjectURL(file); SC.result = null;
+  if (tab !== 'escanear') location.hash = 'escanear';
+  const sample = await getSampler();
+  if (!sample){ SC.status = 'off'; SC.msgKey = 'scanOff'; renderScan(); return; }
+  SC.status = 'busy'; SC.ctl = new AbortController(); renderScan();
+  try {
+    const out = await sample.json(scanPrompt(), {images: file, signal: SC.ctl.signal});
+    const list = Array.isArray(out && out.pokemon) ? out.pokemon : [];
+    const entries = []; list.forEach(p => { const e = matchEntry(p); if (e && !entries.includes(e)) entries.push(e); });
+    SC.result = {entries, card: String(out.card||''), set: String(out.set||''), number: String(out.number||''), notes: String(out.notes||'')};
+    SC.status = 'idle';
+  } catch(e){
+    const c = e && e.code;
+    if (c === 'cancelled') SC.status = 'idle';
+    else if (c === 'not_granted' || c === 'sampling_disabled' || c === 'images_unavailable'){ SC.status = 'off'; SC.msgKey = 'scanPerm'; }
+    else if (c === 'rate_limited'){ SC.status = 'error'; SC.msgKey = 'scanRate'; }
+    else if (c === 'image_rejected'){ SC.status = 'error'; SC.msgKey = 'scanBadImg'; }
+    else { SC.status = 'error'; SC.msgKey = 'scanFail'; }
+  }
+  SC.ctl = null;
+  if (tab === 'escanear') renderScan();
+}
+$('#camFile').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; runScan(f); };
+$('#galFile').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; runScan(f); };
+
+/* ---------- Ajustes ---------- */
+let confirmReset = false;
+const XFER = {code:'', pending:null};
+function renderSettings(){
+  const st = S.settings, main = $('#main');
+  const counts = {}; DEX.forEach(e => counts[e.c] = (counts[e.c]||0) + 1);
+  const isCustom = !SIZES.some(([r,c]) => r===st.rows && c===st.cols);
+  const gens = t('gens').slice(1).map((n,i) => { const all = LIST.filter(e => e.g === i+1); const o = all.filter(e => S.owned[e.id]).length; return {g:i+1, o, tot:all.length}; });
+  main.innerHTML = `<div class="two"><div class="set">
+    <section class="card"><h3>${t('langTitle')}</h3><p>${t('langSub')}</p>
+      <div class="chips"><button class="chip" data-setlang="es" aria-pressed="${LANG==='es'}">Español</button><button class="chip" data-setlang="en" aria-pressed="${LANG==='en'}">English</button></div>
+    </section>
+    <section class="card"><h3>${t('sizeTitle')}</h3><p>${t('sizeSub')}</p>
+      <div class="sizes">${SIZES.map(([r,c]) => `<button class="size" data-r="${r}" data-c="${c}" aria-pressed="${!isCustom && r===st.rows && c===st.cols}"><span class="mini" style="grid-template-columns:repeat(${c},1fr);width:${Math.min(44, c*9)}px">${'<i></i>'.repeat(r*c)}</span>${r}×${c}<small>${t('pockets', {n: r*c})}</small></button>`).join('')}</div>
+      <div class="custom"><div class="field"><label for="cRows">${t('rows')}</label><input type="number" id="cRows" min="1" max="10" value="${st.rows}"></div><div class="field"><label for="cCols">${t('cols')}</label><input type="number" id="cCols" min="1" max="10" value="${st.cols}"></div><button class="btn" id="cApply">${t('applyCustom')}</button></div>
+    </section>
+    <section class="card"><h3>${t('whatTitle')}</h3><p>${t('whatSub')}</p>
+      ${CATS.map(([k,n,d]) => `<label class="opt"><span class="txt"><b>${t(n)} <span class="muted mono" style="font-weight:500">${counts[k]||0}</span></b><small>${t(d)}</small></span><span class="switch"><input type="checkbox" data-cat="${k}" ${st.cats[k]?'checked':''}><span></span></span></label>`).join('')}
+    </section>
+    <section class="card"><h3>${t('orderTitle')}</h3>
+      <label class="opt"><span class="txt"><b>${t('oNat')}</b><small>${t('oNatD')}</small></span><span class="switch"><input type="checkbox" id="oNat" ${st.order==='national'?'checked':''}><span></span></span></label>
+      <label class="opt"><span class="txt"><b>${t('oGen')}</b><small>${t('oGenD')}</small></span><span class="switch"><input type="checkbox" id="oGen" ${st.genBreak?'checked':''}><span></span></span></label>
+      <label class="opt"><span class="txt"><b>${t('oSpread')}</b><small>${t('oSpreadD')}</small></span><span class="switch"><input type="checkbox" id="oSpread" ${st.spread?'checked':''}><span></span></span></label>
+    </section>
+  </div><div class="set">
+    <section class="card"><h3>${t('acctTitle')}</h3>
+      ${acctState === 'standalone' ? `<p>${t('localSub')}</p><button class="btn primary" id="bkExport2">${t('exportFile')}</button>`
+      : acctState === 'signed' ? `<div class="acct"><img alt="" src="${ME && ME.avatarUrl ? esc(ME.avatarUrl) : ''}"><div style="min-width:0"><b>${esc((ME && ME.name) || t('acctSigned'))}</b><small class="muted">${t('acctSignedSub')}</small></div></div>`
+      : acctState === 'local' ? `<p>${t('acctLocal')}</p><a class="btn primary" href="https://claude.ai/login" target="_blank" rel="noopener">${t('signin')}</a><p style="margin-top:10px">${t('acctLocal2')}</p>`
+      : `<p>${t('acctChecking')}</p>`}
+    </section>
+    <section class="card"><h3>${t('progTitle')}</h3><p>${t('progSub', {o: ownedCount(), t: LIST.length, p: PAGES.length})}</p>
+      <div class="gens">${gens.map(g => `<div class="gen"><span><b>Gen ${g.g}</b></span><div class="bar"><i style="width:${g.tot ? g.o/g.tot*100 : 0}%"></i></div><span class="mono">${g.o}/${g.tot}</span></div>`).join('')}</div>
+    </section>
+    <section class="card"><h3>${t('xferTitle')}</h3><p>${t('xferSub')}</p>
+      <div class="chips"><button class="btn" id="bkExport">${t('exportFile')}</button><button class="btn" id="bkImport">${t('importFile')}</button><button class="btn" id="bkCopy">${t('copyCode')}</button></div>
+      <div class="field" style="margin-top:12px"><label for="bkCode">${t('pasteLabel')}</label><textarea id="bkCode" placeholder='{"v":1,"owned":{…}}'>${esc(XFER.code)}</textarea></div>
+      ${XFER.pending ? `<div class="confirm"><span style="flex:1;min-width:180px">${t('importAsk', {o: Object.keys(XFER.pending.owned).length, w: XFER.pending.wish.length})}</span><button class="btn" id="imMerge">${t('merge')}</button><button class="btn primary" id="imReplace">${t('replace')}</button><button class="btn ghost" id="imCancel">${t('cancel')}</button></div>`
+        : `<div style="margin-top:8px"><button class="btn" id="bkPaste">${t('importCode')}</button></div>`}
+    </section>
+    <section class="card"><h3>${t('resetTitle')}</h3><p>${t('resetSub')}</p>
+      ${confirmReset ? `<div class="confirm"><span style="flex:1;min-width:180px">${t('resetAsk', {o: Object.keys(S.owned).length, w: S.wish.length})}</span><button class="btn" id="rsNo">${t('cancel')}</button><button class="btn primary" id="rsYes">${t('resetYes')}</button></div>` : `<button class="btn danger" id="rsAsk">${t('resetBtn')}</button>`}
+    </section>
+    <p class="muted" style="font-size:12px">${t('credits')}</p>
+  </div></div>`;
+  main.querySelectorAll('[data-setlang]').forEach(b => b.onclick = () => setLang(b.dataset.setlang));
+  const apply = (r,c) => { S.settings.rows = r; S.settings.cols = c; curPage = 0; commit(); buildList(); renderSettings(); updateHeader(); toast(t('sizeToast', {r, c, p: PAGES.length})); };
+  main.querySelectorAll('.size').forEach(b => b.onclick = () => apply(+b.dataset.r, +b.dataset.c));
+  $('#cApply').onclick = () => { const r = Math.min(10, Math.max(1, +$('#cRows').value||3)), c = Math.min(10, Math.max(1, +$('#cCols').value||3)); apply(r,c); };
+  main.querySelectorAll('[data-cat]').forEach(i => i.onchange = () => { S.settings.cats[i.dataset.cat] = i.checked; curPage = 0; commit(); buildList(); renderSettings(); updateHeader(); });
+  $('#oNat').onchange = ev => { S.settings.order = ev.target.checked ? 'national' : 'grouped'; commit(); buildList(); renderSettings(); };
+  $('#oGen').onchange = ev => { S.settings.genBreak = ev.target.checked; commit(); buildList(); renderSettings(); };
+  $('#oSpread').onchange = ev => { S.settings.spread = ev.target.checked; commit(); };
+  $('#bkExport').onclick = exportBackup;
+  const ex2 = $('#bkExport2'); if (ex2) ex2.onclick = exportBackup;
+  $('#bkImport').onclick = () => $('#importFile').click();
+  $('#bkCopy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast(t('codeCopied')); } catch(e){ const ta = $('#bkCode'); ta.value = JSON.stringify(S); ta.focus(); ta.select(); toast(t('codeSelect')); } };
+  $('#bkCode').oninput = ev => { XFER.code = ev.target.value; };
+  const paste = $('#bkPaste'); if (paste) paste.onclick = () => stageImport($('#bkCode').value);
+  const mg = $('#imMerge'); if (mg) mg.onclick = () => applyImport(true);
+  const rp = $('#imReplace'); if (rp) rp.onclick = () => applyImport(false);
+  const cn = $('#imCancel'); if (cn) cn.onclick = () => { XFER.pending = null; renderSettings(); };
+  const ask = $('#rsAsk'); if (ask) ask.onclick = () => { confirmReset = true; renderSettings(); };
+  const no = $('#rsNo'); if (no) no.onclick = () => { confirmReset = false; renderSettings(); };
+  const yes = $('#rsYes'); if (yes) yes.onclick = () => { const keep = S.settings; S = blankState(); S.settings = keep; confirmReset = false; commit(); buildList(); renderSettings(); updateHeader(); toast(t('resetDone')); };
+}
+async function exportBackup(){
+  const data = JSON.stringify(S, null, 1);
+  const name = `livingdex-${new Date().toISOString().slice(0,10)}.json`;
+  try {
+    const file = new File([data], name, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[file]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)){
+      await navigator.share({files:[file], title:'Livingdex'}); return;
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast(t('dlDone'));
+  } catch(e){
+    if (e && e.name === 'AbortError') return;
+    try { await navigator.clipboard.writeText(data); toast(t('dlClip')); } catch(e2){ toast(t('dlFail')); }
+  }
+}
+$('#importFile').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { ev.target.value = ''; if (tab !== 'ajustes') location.hash = 'ajustes'; stageImport(String(r.result)); };
+  r.readAsText(f);
+};
+function stageImport(text){
+  try {
+    const o = JSON.parse(String(text||'').trim());
+    if (!o || typeof o.owned !== 'object') throw 0;
+    XFER.pending = fixState(o);
+  } catch(e){ XFER.pending = null; toast(t('badImport')); }
+  if (tab === 'ajustes') renderSettings();
+}
+function applyImport(merge){
+  const inc = XFER.pending; if (!inc) return;
+  if (merge){
+    for (const [k,v] of Object.entries(inc.owned)) if (!S.owned[k]) S.owned[k] = v;
+    for (const [k,v] of Object.entries(inc.cards)) if (!S.cards[k]) S.cards[k] = v;
+    const have = new Set([...S.wish, ...S.got].map(w => w.k));
+    inc.wish.forEach(w => { if (!have.has(w.k)) S.wish.push(w); });
+    inc.got.forEach(w => { if (!have.has(w.k)) S.got.push(w); });
+  } else S = fixState(inc);
+  XFER.pending = null; XFER.code = '';
+  commit(); applyLang(); buildList(); render();
+  toast(t(merge ? 'merged' : 'imported'));
+}
+
+/* ---------- Arranque ---------- */
+document.querySelectorAll('.lang-sw button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (tab === 'album') renderAlbum(); }, 200); });
+window.addEventListener('hashchange', route);
+async function boot(){
+  loadLocal();
+  applyLang();
+  refreshSync();
+  $('#main').innerHTML = `<div class="loading">${t('loading')}</div>`;
+  try {
+    const res = await fetch('pokedex.json');
+    const raw = await res.json();
+    DEX = raw.map(r => ({id:r[0], n:r[1], name:r[2], f:r[3], c:r[4], g:r[5], t:r[6] ? r[6].split('/') : [], l:r[7], sp:r[8], en:r[9]||'', fe:r[10]||''}));
+    DEX.forEach(e => { e.key = norm([e.name, e.f, e.en, e.fe].join(' ')); BY.set(e.id, e); });
+  } catch(e){ $('#main').innerHTML = `<div class="empty-state"><h3>${t('loadFail')}</h3>${t('loadFailSub')}</div>`; return; }
+  buildList();
+  route();
+  connectDb();
+}
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+boot();
+})();
+</script>
+
+</body>
+</html>
