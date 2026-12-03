@@ -283,7 +283,28 @@ details.got summary{cursor:pointer;font-weight:600;color:var(--muted);padding:6p
 .custom{display:flex;gap:10px;align-items:end;margin-top:12px;flex-wrap:wrap}
 .custom .field{width:90px}
 .gens{display:grid;gap:8px}
-.gen{display:grid;grid-template-columns:70px 1fr 74px;gap:10px;align-items:center;font-size:13px}
+.gen{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;font-size:13px}
+.gen .mono b{display:inline-block;min-width:46px;text-align:right}
+.dex-total{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;margin-bottom:10px;background:var(--lcd);color:var(--lcd-ink);border:2px solid var(--edge);border-radius:8px;box-shadow:4px 4px 0 rgba(0,0,0,.18)}
+.dex-total .lbl{font-family:var(--display);font-size:10px}
+.dex-total .mono{font-size:20px;white-space:nowrap}
+.dex-total .bar{margin:0;height:10px;border:2px solid var(--edge);border-radius:2px;background:var(--lcd-ink)}
+.dex-total .bar i{background:var(--surface);border-radius:0}
+.gen-acc{background:var(--surface);border:2px solid var(--edge);border-radius:8px;margin-bottom:8px;box-shadow:4px 4px 0 rgba(0,0,0,.14);overflow:hidden}
+.gen-acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px}
+.gen-acc summary::-webkit-details-marker{display:none}
+.gen-acc summary .arw{width:0;height:0;border-left:7px solid var(--accent);border-top:6px solid transparent;border-bottom:6px solid transparent;transition:transform .15s}
+.gen-acc[open] summary .arw{transform:rotate(90deg)}
+.gen-acc summary .gt{font-family:var(--display);font-size:10px;line-height:1.5;min-width:0}
+.gen-acc summary .gt small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);margin-top:2px}
+.gen-acc summary .gs{text-align:right;white-space:nowrap}
+.gen-acc summary .gs .mono{font-size:18px}
+.gen-acc summary .gs b{display:block;font-family:var(--mono);font-size:22px;font-weight:400;color:var(--accent);line-height:1}
+.gen-acc summary .bar{grid-column:2 / 4;margin:0;height:8px;border:2px solid var(--edge);border-radius:2px;background:var(--lcd-ink)}
+.gen-acc summary .bar i{background:var(--lcd);border-radius:0}
+.gen-acc[open] summary{border-bottom:2px solid var(--edge);background:var(--surface-2)}
+.gen-acc .dex{border:0;border-radius:0;box-shadow:none}
+.gen-acc .none{padding:12px;color:var(--muted);font-size:13px}
 .gen .bar{margin:0;height:8px}
 .gen .mono{text-align:right}
 .danger{color:var(--accent)}
@@ -448,7 +469,7 @@ input[type=text],input[type=search],input[type=number],select,textarea{border:2p
     <span class="lens" aria-hidden="true"></span><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
     <div class="brand"><h1>Livingdex</h1></div>
     <div class="prog"><b id="progNum">0 / 0</b> <span class="muted" id="progPct"></span></div>
-    <div class="lang-sw" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="false">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
+
   </div>
   <div class="bar"><i id="progBar" style="width:0"></i></div>
   <div class="sync" id="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">…</span></div>
@@ -529,7 +550,7 @@ es: {
   oGen:'Cada generación empieza en página nueva', oGenD:'Deja huecos al final de cada generación para que encaje con separadores.',
   oSpread:'Ver doble página en pantallas anchas', oSpreadD:'Como una carpeta abierta: en tablet, ordenador o con el móvil apaisado.',
   langTitle:'Idioma', langSub:'Idioma de la aplicación y de los nombres de las formas.',
-  progTitle:'Progreso por generación', progSub:'{o} de {t} con tus ajustes actuales · {p} páginas.',
+  progTitle:'Progreso por generación', progSub:'{o} de {t} ({pct}) con tus ajustes actuales · {p} páginas.', total:'Total', genFull:'Generación {g}', noneInGen:'Ninguno con este filtro en esta generación.',
   acctTitle:'Tus datos', acctSigned:'Sesión iniciada', acctSignedSub:'Sesión iniciada con tu cuenta de Claude. Tu progreso se guarda en tu cuenta y aparece en cualquier móvil u ordenador donde abras Livingdex.',
   acctLocal:'No has iniciado sesión, así que el progreso solo se guarda en este navegador.', signin:'Iniciar sesión',
   acctLocal2:'Después vuelve a abrir el enlace de Livingdex. Si ya tenías progreso en este dispositivo, se sube a tu cuenta automáticamente.', acctChecking:'Comprobando la sesión…',
@@ -604,7 +625,7 @@ en: {
   oGen:'Each generation starts on a new page', oGenD:'Leaves gaps at the end of each generation so it lines up with dividers.',
   oSpread:'Show two pages on wide screens', oSpreadD:'Like an open binder: on tablets, computers or a phone held sideways.',
   langTitle:'Language', langSub:'Language for the app and the form names.',
-  progTitle:'Progress by generation', progSub:'{o} of {t} with your current settings · {p} pages.',
+  progTitle:'Progress by generation', progSub:'{o} of {t} ({pct}) with your current settings · {p} pages.', total:'Total', genFull:'Generation {g}', noneInGen:'None in this generation with this filter.',
   acctTitle:'Your data', acctSigned:'Signed in', acctSignedSub:'Signed in with your Claude account. Your progress is saved to your account and shows up on any phone or computer where you open Livingdex.',
   acctLocal:'You’re not signed in, so progress is only saved in this browser.', signin:'Sign in',
   acctLocal2:'Then reopen the Livingdex link. Any progress already on this device is uploaded to your account automatically.', acctChecking:'Checking your session…',
@@ -998,7 +1019,7 @@ function searchDex(q, pool){
 }
 
 /* ---------- Pokédex (lista) ---------- */
-const DV = {q:'', filter:'all', gen:'0', limit:150};
+const DV = {q:'', filter:'all', gen:'0', limit:150, open:new Set()};
 function renderDex(){
   const main = $('#main');
   const gens = t('gens');
@@ -1009,16 +1030,13 @@ function renderDex(){
         <div class="chips" role="group" aria-label="${esc(t('filter'))}">
           ${[['all','fAll'],['miss','fMiss'],['own','fOwn'],['wish','fWish']].map(([k,l]) => `<button class="chip" data-f="${k}" aria-pressed="${DV.filter===k}">${t(l)}</button>`).join('')}
         </div>
-        <select id="dexGen" aria-label="${esc(t('gen'))}">
-          <option value="0">${t('allGens')}</option>
-          ${gens.slice(1).map((n,i) => `<option value="${i+1}" ${DV.gen==String(i+1)?'selected':''}>${t('genN', {g: i+1, n})}</option>`).join('')}
-        </select>
+
       </div>
     </div>
     <div id="dexList"></div>`;
   $('#dexQ').oninput = ev => { DV.q = ev.target.value; DV.limit = 150; drawDexList(); };
   main.querySelectorAll('.chip[data-f]').forEach(b => b.onclick = () => { DV.filter = b.dataset.f; DV.limit = 150; main.querySelectorAll('.chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x===b)); drawDexList(); });
-  $('#dexGen').onchange = ev => { DV.gen = ev.target.value; DV.limit = 150; drawDexList(); };
+
   drawDexList();
 }
 function dexRowHTML(e){
@@ -1029,14 +1047,38 @@ function dexRowHTML(e){
       <div class="s"><span class="mono">${pad(e.n)}</span> · ${esc(locText(e,true))}${S.cards[e.id] ? ' · ' + esc(S.cards[e.id]) : ''}</div></div>
     <button class="check" data-own="${e.id}" aria-pressed="${own}" aria-label="${esc(t(own ? 'unmark' : 'mark'))} ${esc(fullName(e))}">${SVG.tick}</button></div>`;
 }
+const pctTxt = p => (p > 0 && p < 10 ? p.toFixed(1) : Math.round(p)) + '%';
+function genStats(g){ const all = LIST.filter(x => x.g === g); const o = all.filter(x => S.owned[x.id]).length; return {all, o, tot: all.length, pct: all.length ? o / all.length * 100 : 0}; }
+function dexFilter(e){ return DV.filter === 'miss' ? !S.owned[e.id] : DV.filter === 'own' ? !!S.owned[e.id] : DV.filter === 'wish' ? wishFor(e.id).length > 0 : true; }
+function totalHTML(){ const o = ownedCount(), tot = LIST.length, p = tot ? o/tot*100 : 0; return `<span class="lbl">${t('total')}</span><div class="bar"><i style="width:${p}%"></i></div><span class="mono">${o}/${tot} · ${pctTxt(p)}</span>`; }
+function genSummaryHTML(g){ const s = genStats(g); return `<span class="arw" aria-hidden="true"></span><span class="gt">${t('genFull', {g})}<small>${esc(t('gens')[g])}</small></span><span class="gs"><b>${pctTxt(s.pct)}</b><span class="mono">${s.o}/${s.tot}</span></span><span class="bar"><i style="width:${s.pct}%"></i></span>`; }
+function genBodyHTML(g){ const rows = genStats(g).all.filter(dexFilter); return rows.length ? rows.map(dexRowHTML).join('') : `<div class="none">${t('noneInGen')}</div>`; }
+function refreshDexCounts(id){
+  const tb = $('#dexTotal'); if (tb) tb.innerHTML = totalHTML();
+  const e = BY.get(id); const sm = e && document.querySelector(`.gen-acc[data-g="${e.g}"] summary`); if (sm) sm.innerHTML = genSummaryHTML(e.g);
+}
 function drawDexList(){
+  const box = $('#dexList');
+  if (!DV.q.trim()){
+    let html = `<div class="dex-total" id="dexTotal">${totalHTML()}</div>`;
+    for (let g = 1; g <= 9; g++){
+      const open = DV.open.has(g);
+      html += `<details class="gen-acc" data-g="${g}" ${open ? 'open' : ''}><summary>${genSummaryHTML(g)}</summary><div class="dex" data-body="${g}">${open ? genBodyHTML(g) : ''}</div></details>`;
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('.gen-acc').forEach(d => d.addEventListener('toggle', () => {
+      const g = +d.dataset.g, body = d.querySelector('[data-body]');
+      if (d.open){ DV.open.add(g); body.innerHTML = genBodyHTML(g); } else { DV.open.delete(g); body.innerHTML = ''; }
+    }));
+    bindDexClicks(box);
+    return;
+  }
   let pool = LIST;
   if (DV.gen !== '0') pool = pool.filter(e => e.g === +DV.gen);
   if (DV.filter === 'miss') pool = pool.filter(e => !S.owned[e.id]);
   if (DV.filter === 'own') pool = pool.filter(e => S.owned[e.id]);
   if (DV.filter === 'wish') pool = pool.filter(e => wishFor(e.id).length);
   if (DV.q.trim()) pool = searchDex(DV.q.trim(), pool);
-  const box = $('#dexList');
   if (!pool.length){ box.innerHTML = `<div class="empty-state"><h3>${t('nothing')}</h3>${esc(DV.filter==='miss' && !DV.q ? t('nothingMiss') : t('nothingSub'))}</div>`; return; }
   const shown = pool.slice(0, DV.limit);
   const gens = t('gens');
@@ -1054,9 +1096,12 @@ function drawDexList(){
   else html += `<p class="muted" style="text-align:center;font-size:13px">${t('results', {n: pool.length})}</p>`;
   box.innerHTML = html;
   const more = $('#dexMore'); if (more) more.onclick = () => { DV.limit += 300; drawDexList(); };
+  bindDexClicks(box);
+}
+function bindDexClicks(box){
   box.onclick = ev => {
     const c = ev.target.closest('[data-own]');
-    if (c){ const id = +c.dataset.own; toggleOwned(id); c.closest('.dex-row').outerHTML = dexRowHTML(BY.get(id)); updateHeader(); return; }
+    if (c){ const id = +c.dataset.own; toggleOwned(id); c.closest('.dex-row').outerHTML = dexRowHTML(BY.get(id)); updateHeader(); refreshDexCounts(id); return; }
     const o = ev.target.closest('[data-open]'); if (o) openSheet(+o.dataset.open);
   };
 }
@@ -1123,7 +1168,7 @@ function closeSheet(){
 function afterChange(id){
   updateHeader();
   if (tab === 'album'){ const el = document.querySelector(`.pocket[data-id="${id}"]`); if (el) el.outerHTML = pocketHTML(BY.get(id), el.classList.contains('tiny')); }
-  else if (tab === 'pokedex'){ const el = document.querySelector(`.dex-row[data-id="${id}"]`); if (el) el.outerHTML = dexRowHTML(BY.get(id)); }
+  else if (tab === 'pokedex'){ const el = document.querySelector(`.dex-row[data-id="${id}"]`); if (el) el.outerHTML = dexRowHTML(BY.get(id)); refreshDexCounts(id); }
   else if (tab === 'wishlist') renderWish();
 }
 $('#scrim').onclick = closeSheet;
@@ -1367,8 +1412,8 @@ function renderSettings(){
       : acctState === 'local' ? `<p>${t('acctLocal')}</p><a class="btn primary" href="https://claude.ai/login" target="_blank" rel="noopener">${t('signin')}</a><p style="margin-top:10px">${t('acctLocal2')}</p>`
       : `<p>${t('acctChecking')}</p>`}
     </section>
-    <section class="card"><h3>${t('progTitle')}</h3><p>${t('progSub', {o: ownedCount(), t: LIST.length, p: PAGES.length})}</p>
-      <div class="gens">${gens.map(g => `<div class="gen"><span><b>Gen ${g.g}</b></span><div class="bar"><i style="width:${g.tot ? g.o/g.tot*100 : 0}%"></i></div><span class="mono">${g.o}/${g.tot}</span></div>`).join('')}</div>
+    <section class="card"><h3>${t('progTitle')}</h3><p>${t('progSub', {o: ownedCount(), t: LIST.length, p: PAGES.length, pct: pctTxt(LIST.length ? ownedCount()/LIST.length*100 : 0)})}</p>
+      <div class="gens">${gens.map(g => `<div class="gen"><span><b>Gen ${g.g}</b></span><div class="bar"><i style="width:${g.tot ? g.o/g.tot*100 : 0}%"></i></div><span class="mono">${g.o}/${g.tot} <b>${pctTxt(g.tot ? g.o/g.tot*100 : 0)}</b></span></div>`).join('')}</div>
     </section>
     <section class="card"><h3>${t('xferTitle')}</h3><p>${t('xferSub')}</p>
       <div class="chips"><button class="btn" id="bkExport">${t('exportFile')}</button><button class="btn" id="bkImport">${t('importFile')}</button><button class="btn" id="bkCopy">${t('copyCode')}</button></div>

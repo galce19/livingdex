@@ -1,6 +1,6 @@
 // Livingdex — service worker: guarda la app en el móvil para que funcione sin conexión.
 // Si cambias algún archivo, sube también este con un número de versión nuevo.
-const VERSION = 'livingdex-v2';
+const VERSION = 'livingdex-v3';
 const CORE = [
   './', './index.html', './manifest.webmanifest', './pokedex.json',
   './sheet-0.png', './sheet-1.png', './sheet-2.png', './sheet-3.png',
